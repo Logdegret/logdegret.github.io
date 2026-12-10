@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a whole game in one HTML file · Logdegret Games</title>
+<meta name="description" content="How Infinitian fits a pixel-art ocean, synthesised sound, 8,000 trivia answers and three game modes into a single 137 KB HTML file with no build step.">
+<link rel="canonical" href="https://logdegret.github.io/devlog-one-file-game.html">
+<meta property="og:title" content="Building a whole game in one HTML file">
+<meta property="og:description" content="How Infinitian fits a pixel-art ocean, synthesised sound, 8,000 trivia answers and three game modes into a single 137 KB HTML file with no build step.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://logdegret.github.io/devlog-one-file-game.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Building a whole game in one HTML file", "description": "How Infinitian fits a pixel-art ocean, synthesised sound, 8,000 trivia answers and three game modes into a single 137 KB HTML file with no build step.", "datePublished": "2026-12-09", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html" aria-current="page">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<article class="prose"><p class="kicker">DEVLOG</p><h1>Building a whole game in one HTML file</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · 3 min read</p><p>Infinitian is one file. Open <code>index.html</code> and you'll find everything inside: the styles, the game logic, the sound effects, the pixel-art ocean and all 7,988 answers across 118 categories. There's no framework, no bundler and no build step. The whole thing is about 137 KB.</p>
+<p>This post explains why I built it that way and the tricks that made it work.</p>
+
+<h2>Why one file?</h2>
+<ul>
+<li><b>Hosting is trivial.</b> GitHub Pages serves static files for free. One file means nothing to configure and nothing to go out of sync.</li>
+<li><b>It loads fast.</b> One request, and the game is playable. The only extra download is the pixel font.</li>
+<li><b>It's easy to change.</b> When I want to adjust a timer or add a category, I edit one file and push. There's no toolchain to break.</li>
+</ul>
+<p>The trade-off is that the file is long, so I keep it organised with clear section comments: data, matching, sound, effects, screens, duel.</p>
+
+<h2>The answer data</h2>
+<p>All the answers live in one JavaScript object: each category maps to a list of answers, ordered from most common to rarest. Alternative spellings sit in the same string, separated by <code>=</code>, like <code>"ivory coast=cote divoire"</code>. That keeps the data compact and makes the scoring rule a single line: an answer's points come from its position in the list, from 10 m for the first to 100 m for the last.</p>
+<p>About 100 KB of the file is this data. Text compresses extremely well, so over the network it's much smaller.</p>
+
+<h2>Forgiving matching</h2>
+<p>Typing under a 25-second timer produces typos, so matching has to be forgiving without being exploitable. Every guess goes through a normaliser that lowercases it, strips accents, apostrophes, hyphens and a leading "the", and turns "&amp;" into "and". Then:</p>
+<ol>
+<li>Try an exact match against every accepted spelling.</li>
+<li>Otherwise, measure the edit distance to each answer: how many single-letter inserts, deletes, replacements or swapped neighbours it takes to get there. Accept the closest answer if it's clearly closer than any other.</li>
+<li>For rare answers (worth 70 m or more), only allow an exact spelling or swapped letters. Otherwise the player gets a "So close!" hint instead of the points.</li>
+</ol>
+<p>That last rule matters. Without it, a lazy half-spelling of "praseodymium" would earn 100 m.</p>
+
+<h2>Pixel art without image files</h2>
+<p>The ocean, the lighthouse and the fish are drawn on a <code>&lt;canvas&gt;</code> at a low resolution and scaled up with <code>image-rendering: pixelated</code>, so every pixel stays sharp. There isn't a single image file in the game.</p>
+<p>For the chunky retro feel, CSS animations use <code>steps()</code> timing instead of smooth easing. A panel that drops in with <code>steps(6)</code> moves in six visible jumps, like an old console game.</p>
+
+<h2>Sound without audio files</h2>
+<p>Every sound is synthesised live with the Web Audio API: an oscillator, a frequency and a short volume envelope. A correct answer plays a rising run of notes, and rarer answers play longer runs, so a deep answer literally sounds better. The whole sound system is a few dozen lines and adds no downloads.</p>
+
+<h2>The same daily puzzle for everyone, with no server</h2>
+<p>The Daily Dive gives every player the same seven prompts, but there's no server deciding them. Instead, the game turns today's date (in New York time) into a number with a small hash function, then uses that number to seed a random generator. The same seed always produces the same "random" sequence, so every player's browser picks the same prompts independently.</p>
+
+<h2>Saving progress</h2>
+<p>Best scores, stats, settings and the daily result are all stored in <code>localStorage</code>, in your own browser. There are no accounts and no database of players. The only things that ever leave your device are the optional features covered in the other devlog posts: <a href="devlog-ai-answer-checks.html">unknown answers</a> and <a href="devlog-duel-rooms.html">Duel games</a>.</p>
+
+<h2>Would I do it again?</h2>
+<p>For a game this size, absolutely. Infinite Wordle is built the same way: one 15 KB file. Once a game needs lots of art or many screens, splitting files starts to pay off. Until then, one file is the fastest way to make something and share it.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

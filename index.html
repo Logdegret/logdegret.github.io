@@ -1,457 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Logerithm News — Independent News & Analysis</title>
-  <meta name="description" content="Logerithm News delivers clear, factual reporting on technology, health, science, business, and world affairs. Stay informed with independent journalism.">
-  <meta name="keywords" content="news, technology, health, science, business, world news, independent journalism">
-  <meta name="robots" content="index, follow">
-  <meta property="og:title" content="Logerithm News — Independent News & Analysis">
-  <meta property="og:description" content="Clear, factual reporting on technology, health, science, business, and world affairs.">
-  <meta property="og:type" content="website">
-  <link rel="canonical" href="https://logdegret.github.io/">
-  <link rel="stylesheet" href="styles.css">
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logdegret Games: free browser word and trivia games</title>
+<meta name="description" content="Free browser games made by one developer: Infinitian, the trivia game where the rarest answer wins, and Infinite Wordle. Plus strategy guides and devlogs.">
+<link rel="canonical" href="https://logdegret.github.io/">
+<meta property="og:title" content="Logdegret Games: free browser word and trivia games">
+<meta property="og:description" content="Free browser games made by one developer: Infinitian, the trivia game where the rarest answer wins, and Infinite Wordle. Plus strategy guides and devlogs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://logdegret.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
-
-  <!-- Top Bar -->
-  <div class="top-bar" role="banner">
-    <div class="container">
-      <span class="top-bar-date" id="current-date"></span>
-      <div>
-        <a href="about.html">About</a> &nbsp;·&nbsp;
-         &nbsp;·&nbsp;
-        <a href="privacy.html">Privacy Policy</a>
-      </div>
-    </div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<section class="hero">
+  <div>
+    <h1>Small games.<br>Deep answers.</h1>
+    <p class="lede">I make free word and trivia games that run in your browser: no downloads, no accounts. Alongside them I write strategy guides built from the games' own data, and devlogs about how they're made.</p>
+    <a class="btn" href="/infinitian/">PLAY INFINITIAN</a><a class="btn alt" href="/infinitian/wordle.html">PLAY INFINITE WORDLE</a>
   </div>
-
-  <!-- Header -->
-  <header class="site-header">
-    <div class="container">
-      <div class="header-inner">
-        <div>
-          <a href="index.html" class="site-logo"><img src="logo.svg" alt="Logerithm News" class="logo-img" width="210" height="45"></a>
-          <p class="header-tagline">Sharp Analysis, Clear Reporting</p>
-        </div>
-        <form class="header-search" role="search" onsubmit="handleSearch(event)">
-          <label for="search-input" class="sr-only">Search articles</label>
-          <input type="search" id="search-input" placeholder="Search articles..." autocomplete="off">
-          <button type="submit" aria-label="Submit search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          </button>
-        </form>
-        <button class="hamburger" id="hamburger-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Desktop Nav -->
-  <nav class="main-nav" aria-label="Main navigation">
-    <div class="container">
-      <div class="nav-inner">
-        <a href="index.html" class="active">Home</a>
-        <a href="category-technology.html">Technology</a>
-        <a href="category-health.html">Health</a>
-        <a href="category-science.html">Science</a>
-        <a href="category-business.html">Business</a>
-        <a href="category-world.html">World</a>
-        <a href="category-lifestyle.html">Lifestyle</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Mobile Menu -->
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
-    <a href="index.html">Home</a>
-    <a href="category-technology.html">Technology</a>
-    <a href="category-health.html">Health</a>
-    <a href="category-science.html">Science</a>
-    <a href="category-business.html">Business</a>
-    <a href="category-world.html">World</a>
-    <a href="category-lifestyle.html">Lifestyle</a>
-    <a href="about.html">About</a>
-    
+  <div class="shot" aria-hidden="true">
+    <p class="kicker">HOW IT PLAYS</p>
+    <p style="font:700 1.4rem 'Pixelify Sans',monospace;margin:.2em 0">Name a chemical element.</p>
+    <p class="small">"Oxygen" barely gets you wet. "Praseodymium" takes you to the bottom.</p>
+    <p><span class="t common">COMMON</span> · <span class="t rare">RARE</span> · <span class="t mythic">MYTHIC</span> · <span class="t infinite">INFINITE</span></p>
   </div>
+</section>
 
-  <!-- Breaking News Ticker -->
-  <div class="breaking-bar" aria-label="Breaking news">
-    <div class="container">
-      <div class="breaking-inner">
-        <span class="breaking-label">Latest</span>
-        <div class="ticker-wrap">
-          <div class="ticker-track" aria-live="off">
-            <a href="article-ai-everyday.html">AI assistants now help over 1 billion people daily, new study finds</a>
-            <a href="article-sleep-science.html">Researchers identify key protein linked to deeper, more restorative sleep</a>
-            <a href="article-ev-future.html">Global EV sales surpass 20 million units for the first time</a>
-            <a href="article-remote-work.html">Hybrid work models become standard at majority of Fortune 500 companies</a>
-            <a href="article-climate-tech.html">New solar panel efficiency record set at 47.6%, beating prior record by 4 points</a>
-            <a href="article-mental-health.html">WHO launches global initiative to expand access to mental health resources</a>
-            <!-- Duplicate for seamless loop -->
-            <a href="article-ai-everyday.html">AI assistants now help over 1 billion people daily, new study finds</a>
-            <a href="article-sleep-science.html">Researchers identify key protein linked to deeper, more restorative sleep</a>
-            <a href="article-ev-future.html">Global EV sales surpass 20 million units for the first time</a>
-            <a href="article-remote-work.html">Hybrid work models become standard at majority of Fortune 500 companies</a>
-            <a href="article-climate-tech.html">New solar panel efficiency record set at 47.6%, beating prior record by 4 points</a>
-            <a href="article-mental-health.html">WHO launches global initiative to expand access to mental health resources</a>
-          </div>
-        </div>
-      </div>
-    </div>
+<h2>The games</h2>
+<div class="games">
+  <div class="game">
+    <h3>INFINI<span>TIAN</span></h3>
+    <p>Seven random trivia prompts, 25 seconds each. Everyone can name a US state, but can you name the one almost nobody thinks of? The rarer your answer, the deeper you dive. Play solo, take the Daily Dive, or challenge a friend in a live Duel.</p>
+    <a class="btn" href="/infinitian/">PLAY</a><a class="btn alt" href="infinitian.html">HOW IT WORKS</a>
   </div>
+  <div class="game">
+    <h3>INFINITE <span>WORDLE</span></h3>
+    <p>The five-letter word puzzle you know, without the once-a-day limit. Six guesses, a fresh word every round, and a streak counter that keeps going as long as you do.</p>
+    <a class="btn" href="/infinitian/wordle.html">PLAY</a><a class="btn alt" href="infinite-wordle.html">HOW IT WORKS</a>
+  </div>
+</div>
 
-  <main id="main-content">
-    <div class="container">
+<h2>Strategy guides</h2>
+<p>Written from the actual answer lists inside the games, so the advice matches what the game really scores.</p>
+<div class="cards"><a class="card" href="infinitian-scoring.html"><span class="tag">Infinitian</span><h3>How Infinitian scoring works</h3><p>The exact maths behind Infinitian&#x27;s depth scores: how answer lists set points from 10 to 100 m, why category size matters, and what the eight ranks mean.</p></a><a class="card" href="infinitian-tips.html"><span class="tag">Infinitian</span><h3>How to find rare answers in Infinitian</h3><p>Practical techniques for scoring deeper in Infinitian: escaping the first answer, thinking in sub-groups, using the clock, and surviving Duels.</p></a><a class="card" href="category-us-states.html"><span class="tag">Category guide</span><h3>Infinitian category guide: US states</h3><p>Which US states score deepest in Infinitian, from California (10 m) to Delaware (100 m), and how to think past the obvious ones under time pressure.</p></a><a class="card" href="category-chemical-elements.html"><span class="tag">Category guide</span><h3>Infinitian category guide: chemical elements</h3><p>All 118 chemical elements ranked by how deep they score in Infinitian, why the lanthanides dominate the top ranks, and how to remember them under pressure.</p></a><a class="card" href="category-dog-breeds.html"><span class="tag">Category guide</span><h3>Infinitian category guide: dog breeds</h3><p>Dog breeds ranked by Infinitian depth, from golden retriever to azawakh, with the patterns behind rare breeds and accepted alternative names.</p></a><a class="card" href="category-fruits.html"><span class="tag">Category guide</span><h3>Infinitian category guide: fruits</h3><p>Fruits ranked by depth in Infinitian, from apple to ackee: why tropical and Nordic berries score highest and which botanical fruits count.</p></a><a class="card" href="category-constellations.html"><span class="tag">Category guide</span><h3>Infinitian category guide: constellations</h3><p>All 88 constellations ranked by Infinitian depth, why the southern sky scores highest, and memory tricks for the constellations named after instruments.</p></a><a class="card" href="category-african-countries.html"><span class="tag">Category guide</span><h3>Infinitian category guide: countries in Africa</h3><p>All 54 African countries ranked by Infinitian depth, why small island and enclave nations score highest, and which alternative names are accepted.</p></a><a class="card" href="wordle-starting-words.html"><span class="tag">Infinite Wordle</span><h3>The best starting words for Infinite Wordle</h3><p>I tested every possible opening word against Infinite Wordle&#x27;s 903-word answer list. CRATE and TRACE come out on top; ADIEU and AUDIO do surprisingly badly.</p></a><a class="card" href="wordle-strategy.html"><span class="tag">Infinite Wordle</span><h3>Infinite Wordle strategy: guesses two to six</h3><p>How to use your second guess, handle repeated letters, avoid the rhyme trap and protect your streak in Infinite Wordle, with numbers from the real answer list.</p></a></div>
 
-      <!-- Ad Unit: Leaderboard -->
-      <div class="ad-unit" aria-label="Advertisement">
-        <span class="ad-label">Advertisement</span>
-        <ins class="adsbygoogle ad-placeholder"
-             style="display:block;min-height:90px;"
-             data-ad-client="ca-pub-4125872061932966"
-             data-ad-slot="auto"
-             data-ad-format="horizontal"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
+<h2>Devlog</h2>
+<p>How the games are built: the code, the free hosting tricks, and the mistakes along the way.</p>
+<div class="cards"><a class="card" href="devlog-one-file-game.html"><span class="tag">Devlog</span><h3>Building a whole game in one HTML file</h3><p>How Infinitian fits a pixel-art ocean, synthesised sound, 8,000 trivia answers and three game modes into a single 137 KB HTML file with no build step.</p></a><a class="card" href="devlog-duel-rooms.html"><span class="tag">Devlog</span><h3>Real-time multiplayer on Cloudflare&#x27;s free tier</h3><p>How Infinitian&#x27;s live Duel mode works: one Durable Object per room, WebSockets, server-side turn timers using alarms, and reconnects, all on a free plan.</p></a><a class="card" href="devlog-ai-answer-checks.html"><span class="tag">Devlog</span><h3>Letting players grow the answer list, with AI double-checks</h3><p>How Infinitian adds answers it didn&#x27;t know: anonymous reports, a two-player threshold, and a daily AI review where two independent checks must agree.</p></a></div>
 
-      <!-- Hero Grid -->
-      <section class="hero-section" aria-label="Featured stories">
-        <div class="hero-grid">
-          <!-- Main Hero -->
-          <article class="hero-main">
-            <a href="article-ai-everyday.html" aria-label="Read: How AI Is Transforming Everyday Life in 2025">
-              <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800&q=80&auto=format" alt="Glowing AI interface on a laptop screen representing artificial intelligence technology" loading="eager" width="800" height="420">
-            </a>
-            <div class="overlay">
-              <a href="category-technology.html" class="category-tag">Technology</a>
-              <h2><a href="article-ai-everyday.html">How Artificial Intelligence Is Quietly Transforming Everyday Life in 2025</a></h2>
-              <p class="meta">By Sarah Mitchell &nbsp;·&nbsp; June 16, 2025 &nbsp;·&nbsp; 6 min read</p>
-            </div>
-          </article>
-
-          <!-- Hero Sidebar -->
-          <div class="hero-sidebar">
-            <article class="sidebar-article">
-              <a href="article-sleep-science.html" aria-label="Read sleep science article">
-                <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=160&q=80&auto=format" alt="Person sleeping peacefully in a dimly lit room" loading="lazy" width="80" height="64">
-              </a>
-              <div class="sa-content">
-                <a href="category-health.html" class="category-tag">Health</a>
-                <h3><a href="article-sleep-science.html">The Science Behind Better Sleep: What Experts Now Know</a></h3>
-                <p class="meta">June 15, 2025 &nbsp;·&nbsp; 5 min read</p>
-              </div>
-            </article>
-            <article class="sidebar-article">
-              <a href="article-remote-work.html" aria-label="Read remote work article">
-                <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=160&q=80&auto=format" alt="Person working from home at a tidy desk with a laptop" loading="lazy" width="80" height="64">
-              </a>
-              <div class="sa-content">
-                <a href="category-business.html" class="category-tag">Business</a>
-                <h3><a href="article-remote-work.html">Remote Work in 2025: Why Companies Are Sticking With Hybrid</a></h3>
-                <p class="meta">June 14, 2025 &nbsp;·&nbsp; 5 min read</p>
-              </div>
-            </article>
-            <article class="sidebar-article">
-              <a href="article-climate-tech.html" aria-label="Read climate tech article">
-                <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=160&q=80&auto=format" alt="Solar panels on a rooftop under a blue sky" loading="lazy" width="80" height="64">
-              </a>
-              <div class="sa-content">
-                <a href="category-science.html" class="category-tag">Science</a>
-                <h3><a href="article-climate-tech.html">Climate Tech Breakthroughs That Are Actually Making a Difference</a></h3>
-                <p class="meta">June 13, 2025 &nbsp;·&nbsp; 7 min read</p>
-              </div>
-            </article>
-            <article class="sidebar-article">
-              <a href="article-ev-future.html" aria-label="Read electric vehicles article">
-                <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=160&q=80&auto=format" alt="Electric car charging at a modern charging station" loading="lazy" width="80" height="64">
-              </a>
-              <div class="sa-content">
-                <a href="category-technology.html" class="category-tag">Technology</a>
-                <h3><a href="article-ev-future.html">The Future of Electric Vehicles: What to Expect by 2030</a></h3>
-                <p class="meta">June 12, 2025 &nbsp;·&nbsp; 6 min read</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Latest News Section -->
-      <div class="two-col">
-        <div class="main-col">
-          <div class="section-header">
-            <h2>Latest Stories</h2>
-            <a href="category-technology.html">View All &rarr;</a>
-          </div>
-          <div class="articles-grid">
-            <article class="article-card">
-              <a href="article-ai-everyday.html">
-                <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=400&q=80&auto=format" alt="Robot arm working alongside a human hand on a circuit board" loading="lazy" width="400" height="180">
-              </a>
-              <div class="card-body">
-                <a href="category-technology.html" class="category-tag">Technology</a>
-                <h3><a href="article-ai-everyday.html">How AI Is Quietly Transforming Everyday Life in 2025</a></h3>
-                <p class="excerpt">From smart home devices to medical diagnostics, artificial intelligence has woven itself into the fabric of daily routines in ways most people barely notice.</p>
-                <div class="meta"><span>Sarah Mitchell</span><span>June 16, 2025</span></div>
-              </div>
-            </article>
-            <article class="article-card">
-              <a href="article-sleep-science.html">
-                <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=400&q=80&auto=format" alt="Calm bedroom with soft lighting conducive to restful sleep" loading="lazy" width="400" height="180">
-              </a>
-              <div class="card-body">
-                <a href="category-health.html" class="category-tag">Health</a>
-                <h3><a href="article-sleep-science.html">The Science Behind Better Sleep: What Experts Now Know</a></h3>
-                <p class="excerpt">A wave of new research is upending what we thought we knew about sleep, revealing surprising links between rest quality and long-term cognitive health.</p>
-                <div class="meta"><span>Dr. James Okafor</span><span>June 15, 2025</span></div>
-              </div>
-            </article>
-            <article class="article-card">
-              <a href="article-remote-work.html">
-                <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80&auto=format" alt="Ergonomic home office setup with plant and natural light" loading="lazy" width="400" height="180">
-              </a>
-              <div class="card-body">
-                <a href="category-business.html" class="category-tag">Business</a>
-                <h3><a href="article-remote-work.html">Remote Work in 2025: Why Companies Are Sticking With Hybrid</a></h3>
-                <p class="excerpt">Despite early predictions that offices would make a full comeback, data shows most enterprises are settling into a permanent hybrid rhythm — and employees prefer it.</p>
-                <div class="meta"><span>Linda Zhao</span><span>June 14, 2025</span></div>
-              </div>
-            </article>
-          </div>
-
-          <!-- Ad Unit: Rectangle mid-content -->
-          <div class="ad-unit" aria-label="Advertisement">
-            <span class="ad-label">Advertisement</span>
-            <ins class="adsbygoogle ad-placeholder"
-                 style="display:block;min-height:250px;"
-                 data-ad-client="ca-pub-4125872061932966"
-                 data-ad-slot="auto"
-                 data-ad-format="rectangle"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-          </div>
-
-          <div class="articles-grid" style="margin-top:0">
-            <article class="article-card">
-              <a href="article-climate-tech.html">
-                <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80&auto=format" alt="Wind turbines on a hillside at sunset generating clean energy" loading="lazy" width="400" height="180">
-              </a>
-              <div class="card-body">
-                <a href="category-science.html" class="category-tag">Science</a>
-                <h3><a href="article-climate-tech.html">Climate Tech Breakthroughs That Are Actually Making a Difference</a></h3>
-                <p class="excerpt">From next-generation battery storage to direct air capture, a new generation of climate technologies is moving out of the lab and into the real world.</p>
-                <div class="meta"><span>Elena Torres</span><span>June 13, 2025</span></div>
-              </div>
-            </article>
-            <article class="article-card">
-              <a href="article-mental-health.html">
-                <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&q=80&auto=format" alt="Person meditating outdoors in a peaceful park setting" loading="lazy" width="400" height="180">
-              </a>
-              <div class="card-body">
-                <a href="category-lifestyle.html" class="category-tag">Lifestyle</a>
-                <h3><a href="article-mental-health.html">Simple Daily Habits That Research Shows Improve Mental Wellbeing</a></h3>
-                <p class="excerpt">Psychologists and neuroscientists have identified a handful of low-effort practices that reliably improve mood, reduce anxiety, and strengthen resilience over time.</p>
-                <div class="meta"><span>Priya Anand</span><span>June 12, 2025</span></div>
-              </div>
-            </article>
-            <article class="article-card">
-              <a href="article-ev-future.html">
-                <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=400&q=80&auto=format" alt="Sleek electric vehicle parked at a fast charging station in a city" loading="lazy" width="400" height="180">
-              </a>
-              <div class="card-body">
-                <a href="category-technology.html" class="category-tag">Technology</a>
-                <h3><a href="article-ev-future.html">The Future of Electric Vehicles: What to Expect by 2030</a></h3>
-                <p class="excerpt">With charging infrastructure expanding rapidly and battery costs falling, the transition to electric transportation is accelerating faster than most industry analysts predicted.</p>
-                <div class="meta"><span>Marcus Webb</span><span>June 11, 2025</span></div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- Sidebar -->
-        <aside class="sidebar-col" aria-label="Sidebar">
-          <!-- Newsletter -->
-          <div class="widget newsletter-widget">
-            <h3>Stay Informed</h3>
-            <p>Get the best stories delivered to your inbox every morning.</p>
-            <form onsubmit="handleNewsletter(event)">
-              <label for="nl-email" class="sr-only">Email address</label>
-              <input type="email" id="nl-email" placeholder="your@email.com" required autocomplete="email">
-              <button type="submit">Subscribe — It's Free</button>
-              <p class="newsletter-msg" id="nl-msg" aria-live="polite"></p>
-            </form>
-          </div>
-
-          <!-- Ad: Sidebar -->
-          <div class="widget ad-unit" aria-label="Advertisement">
-            <span class="ad-label">Advertisement</span>
-            <ins class="adsbygoogle ad-placeholder"
-                 style="display:block;min-height:250px;"
-                 data-ad-client="ca-pub-4125872061932966"
-                 data-ad-slot="auto"
-                 data-ad-format="rectangle"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-          </div>
-
-          <!-- Most Read -->
-          <div class="widget">
-            <p class="widget-title">Most Read</p>
-            <div class="widget-list-item">
-              <span class="wli-num">1</span>
-              <div>
-                <h4><a href="article-ai-everyday.html">How AI Is Quietly Transforming Everyday Life in 2025</a></h4>
-                <p class="meta">Technology &nbsp;·&nbsp; June 16</p>
-              </div>
-            </div>
-            <div class="widget-list-item">
-              <span class="wli-num">2</span>
-              <div>
-                <h4><a href="article-sleep-science.html">The Science Behind Better Sleep: What Experts Now Know</a></h4>
-                <p class="meta">Health &nbsp;·&nbsp; June 15</p>
-              </div>
-            </div>
-            <div class="widget-list-item">
-              <span class="wli-num">3</span>
-              <div>
-                <h4><a href="article-climate-tech.html">Climate Tech Breakthroughs That Are Actually Making a Difference</a></h4>
-                <p class="meta">Science &nbsp;·&nbsp; June 13</p>
-              </div>
-            </div>
-            <div class="widget-list-item">
-              <span class="wli-num">4</span>
-              <div>
-                <h4><a href="article-mental-health.html">Simple Daily Habits That Research Shows Improve Mental Wellbeing</a></h4>
-                <p class="meta">Lifestyle &nbsp;·&nbsp; June 12</p>
-              </div>
-            </div>
-            <div class="widget-list-item">
-              <span class="wli-num">5</span>
-              <div>
-                <h4><a href="article-ev-future.html">The Future of Electric Vehicles: What to Expect by 2030</a></h4>
-                <p class="meta">Technology &nbsp;·&nbsp; June 11</p>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </div>
-
-      <!-- Category Strip -->
-      <section aria-label="News by category">
-        <div class="category-strip">
-          <div class="cat-block">
-            <div class="cat-block-header"><h3>Technology</h3></div>
-            <ul>
-              <li><span class="bullet-num">1.</span><a href="article-ai-everyday.html">How AI Is Transforming Everyday Life</a></li>
-              <li><span class="bullet-num">2.</span><a href="article-ev-future.html">The Future of Electric Vehicles by 2030</a></li>
-              <li><span class="bullet-num">3.</span><a href="category-technology.html">Quantum Computing Enters the Mainstream</a></li>
-              <li><span class="bullet-num">4.</span><a href="category-technology.html">Cybersecurity Best Practices for 2025</a></li>
-            </ul>
-          </div>
-          <div class="cat-block">
-            <div class="cat-block-header"><h3>Health</h3></div>
-            <ul>
-              <li><span class="bullet-num">1.</span><a href="article-sleep-science.html">The Science Behind Better Sleep</a></li>
-              <li><span class="bullet-num">2.</span><a href="article-mental-health.html">Habits That Improve Mental Wellbeing</a></li>
-              <li><span class="bullet-num">3.</span><a href="category-health.html">New Guidelines on Heart-Healthy Diets</a></li>
-              <li><span class="bullet-num">4.</span><a href="category-health.html">Exercise Timing and Its Impact on Metabolism</a></li>
-            </ul>
-          </div>
-          <div class="cat-block">
-            <div class="cat-block-header"><h3>Science</h3></div>
-            <ul>
-              <li><span class="bullet-num">1.</span><a href="article-climate-tech.html">Climate Tech Breakthroughs</a></li>
-              <li><span class="bullet-num">2.</span><a href="category-science.html">Webb Telescope Reveals Ancient Galaxy Formation</a></li>
-              <li><span class="bullet-num">3.</span><a href="category-science.html">Deep-Sea Expedition Uncovers New Species</a></li>
-              <li><span class="bullet-num">4.</span><a href="category-science.html">mRNA Technology Beyond COVID Vaccines</a></li>
-            </ul>
-          </div>
-          <div class="cat-block">
-            <div class="cat-block-header"><h3>Business</h3></div>
-            <ul>
-              <li><span class="bullet-num">1.</span><a href="article-remote-work.html">Why Companies Are Sticking With Hybrid</a></li>
-              <li><span class="bullet-num">2.</span><a href="category-business.html">Global Supply Chains Stabilize After Years of Disruption</a></li>
-              <li><span class="bullet-num">3.</span><a href="category-business.html">Green Bonds Hit Record Issuance in 2025</a></li>
-              <li><span class="bullet-num">4.</span><a href="category-business.html">Small Business Optimism Index Rises</a></li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- Ad Unit: Footer leaderboard -->
-      <div class="ad-unit" aria-label="Advertisement">
-        <span class="ad-label">Advertisement</span>
-        <ins class="adsbygoogle ad-placeholder"
-             style="display:block;min-height:90px;"
-             data-ad-client="ca-pub-4125872061932966"
-             data-ad-slot="auto"
-             data-ad-format="horizontal"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
-
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-top">
-        <div>
-          <div class="footer-logo">Logerithm<span> News</span></div>
-          <p class="footer-desc">Sharp, independent reporting on technology, health, science, business, and world affairs. Our mission is accurate, accessible journalism for everyone.</p>
-        </div>
-        <div class="footer-col">
-          <h4>Sections</h4>
-          <ul>
-            <li><a href="category-technology.html">Technology</a></li>
-            <li><a href="category-health.html">Health</a></li>
-            <li><a href="category-science.html">Science</a></li>
-            <li><a href="category-business.html">Business</a></li>
-            <li><a href="category-world.html">World</a></li>
-            <li><a href="category-lifestyle.html">Lifestyle</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Company</h4>
-          <ul>
-            <li><a href="about.html">About Us</a></li>
-            <li></li>
-            <li><a href="about.html#editorial">Editorial Standards</a></li>
-            <li><a href="about.html#corrections">Corrections Policy</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <ul>
-            <li><a href="privacy.html">Privacy Policy</a></li>
-            <li><a href="terms.html">Terms of Use</a></li>
-            <li><a href="privacy.html#cookies">Cookie Policy</a></li>
-            <li><a href="privacy.html#advertising">Advertising Disclosure</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>&copy; 2025 Logerithm News. All rights reserved.</p>
-        <div class="footer-bottom-links">
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
-          
-          <a href="sitemap.xml">Sitemap</a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-disclaimer">
-      <p>Logerithm News participates in online advertising programs including Google AdSense. This site may earn revenue from display advertisements. Our editorial content is independent of our advertising relationships. All articles represent the views of our editorial team, not advertisers.</p>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
 </body>
 </html>

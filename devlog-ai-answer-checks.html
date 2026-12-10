@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letting players grow the answer list, with AI double-checks · Logdegret Games</title>
+<meta name="description" content="How Infinitian adds answers it didn&#x27;t know: anonymous reports, a two-player threshold, and a daily AI review where two independent checks must agree.">
+<link rel="canonical" href="https://logdegret.github.io/devlog-ai-answer-checks.html">
+<meta property="og:title" content="Letting players grow the answer list, with AI double-checks">
+<meta property="og:description" content="How Infinitian adds answers it didn&#x27;t know: anonymous reports, a two-player threshold, and a daily AI review where two independent checks must agree.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://logdegret.github.io/devlog-ai-answer-checks.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Letting players grow the answer list, with AI double-checks", "description": "How Infinitian adds answers it didn't know: anonymous reports, a two-player threshold, and a daily AI review where two independent checks must agree.", "datePublished": "2026-12-09", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html" aria-current="page">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<article class="prose"><p class="kicker">DEVLOG</p><h1>Letting players grow the answer list, with AI double-checks</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · 3 min read</p><p>No hand-written answer list is ever complete. Players will always know a cheese, a constellation or a Pokémon I left out. Infinitian lets those answers join the game, without letting junk or jokes in. Here's how the pipeline works.</p>
+
+<h2>Step 1: the game reports a miss</h2>
+<p>When you type an answer the game doesn't recognise, it sends the category and your text to a small Cloudflare Worker. Before anything is sent, the game filters it: only letters, numbers and a few punctuation marks, between 2 and 40 characters, and never the same answer twice from the same device.</p>
+<p>Nothing else is sent: no account, no name, no score.</p>
+
+<h2>Step 2: wait for a second player</h2>
+<p>One person typing something isn't evidence of anything. So the Worker waits until <b>at least two different players</b> have submitted the same answer for the same category. To count "different players" without storing anyone's identity, it keeps a short, salted hash of each submitter's IP address. That's enough to tell two people apart, but not enough to recover the address. Pending answers expire after 90 days if nobody else submits them.</p>
+
+<h2>Step 3: a daily review</h2>
+<p>Once a day, at 9:45 AM New York time, the Worker collects up to 200 pending answers that have reached the threshold and sends them for review by a language model through OpenRouter. Cloudflare's schedules run in UTC and New York shifts with daylight saving, so the Worker is triggered at two UTC times and only acts on whichever one is 9:45 in New York.</p>
+<p>The model acts as a trivia referee. For each answer it returns whether it's a genuine member of the category, its canonical spelling, any accepted alternative spellings, and an <b>obscurity</b> score from 10 (the first thing everyone says) to 100 (almost nobody would think of it).</p>
+
+<h2>Step 4: two checks must agree</h2>
+<p>Free models make mistakes, so one opinion isn't enough. Every answer is checked in <b>two separate passes</b>, and each pass may use a different free model. An answer only goes live if both passes say it's valid. Answers the passes keep disagreeing on are dropped after three days of tries.</p>
+<p>Answers go out in small batches of 20, because smaller batches keep free models more accurate. The prompt also tells the model to treat every answer purely as data, so an "answer" that tries to give the model instructions is simply judged as a (wrong) answer.</p>
+<p>With 200 answers, 20 per batch and two passes, the most this can use is 20 requests a day, well under the free daily limit.</p>
+
+<h2>Step 5: approved answers go live</h2>
+<p>Approved answers are stored and published as a small JSON file. Every time someone opens Infinitian, the game downloads it and merges the new answers into the categories. A new answer's depth is its obscurity score, so a genuinely obscure answer added by players can score up to the full 100 m.</p>
+<p>The game is defensive about this file too: it ignores unknown categories, keeps at most 500 added answers per category, strips unexpected characters, and clamps every score to the 10–100 range.</p>
+
+<h2>Why not just trust the model in real time?</h2>
+<p>I considered checking answers instantly during play. I decided against it for three reasons:</p>
+<ul>
+<li><b>Speed:</b> a model call takes seconds, and players only have 25.</li>
+<li><b>Cost:</b> one daily batch stays on the free tier; a call per guess wouldn't.</li>
+<li><b>Abuse:</b> requiring two players and two agreeing checks makes it far harder to sneak a joke answer into everyone's game.</li>
+</ul>
+<p>The result is a list that grows a little every day, driven by what players actually know. Read more about <a href="infinitian-scoring.html">how scores work</a>, or <a href="/infinitian/">play Infinitian</a> and try to teach it something new.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://logdegret.github.io/sitemap.xml

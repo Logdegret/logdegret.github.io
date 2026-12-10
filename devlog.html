@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devlog · Logdegret Games</title>
+<meta name="description" content="Notes on building small browser games: single-file HTML games, multiplayer on Cloudflare&#x27;s free tier, and checking new trivia answers automatically.">
+<link rel="canonical" href="https://logdegret.github.io/devlog.html">
+<meta property="og:title" content="Devlog">
+<meta property="og:description" content="Notes on building small browser games: single-file HTML games, multiplayer on Cloudflare&#x27;s free tier, and checking new trivia answers automatically.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://logdegret.github.io/devlog.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html" aria-current="page">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<h1>Devlog</h1>
+<p>Behind-the-scenes notes on how the games are made. Everything here runs on free tiers, so if you're building something similar, steal whatever helps.</p>
+<div class="cards"><a class="card" href="devlog-one-file-game.html"><span class="tag">Devlog</span><h3>Building a whole game in one HTML file</h3><p>How Infinitian fits a pixel-art ocean, synthesised sound, 8,000 trivia answers and three game modes into a single 137 KB HTML file with no build step.</p></a><a class="card" href="devlog-duel-rooms.html"><span class="tag">Devlog</span><h3>Real-time multiplayer on Cloudflare&#x27;s free tier</h3><p>How Infinitian&#x27;s live Duel mode works: one Durable Object per room, WebSockets, server-side turn timers using alarms, and reconnects, all on a free plan.</p></a><a class="card" href="devlog-ai-answer-checks.html"><span class="tag">Devlog</span><h3>Letting players grow the answer list, with AI double-checks</h3><p>How Infinitian adds answers it didn&#x27;t know: anonymous reports, a two-player threshold, and a daily AI review where two independent checks must agree.</p></a></div>
+
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

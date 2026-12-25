@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a word becomes an island map · Logdegret Games</title>
+<meta name="description" content="How Hopper builds a whole driving map from a word or number, how a robot driver proves it can be finished, and why old maps can never change.">
+<link rel="canonical" href="https://logdegret.github.io/devlog-island-seeds.html">
+<meta name="google-site-verification" content="DOaItZdFISA6p_u8WDhdoNe1FzS9qRHj3YBzOVMQBVc">
+<meta property="og:title" content="How a word becomes an island map">
+<meta property="og:description" content="How Hopper builds a whole driving map from a word or number, how a robot driver proves it can be finished, and why old maps can never change.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://logdegret.github.io/devlog-island-seeds.html">
+<meta property="og:image" content="https://logdegret.github.io/img/hopper.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+<script data-goatcounter="https://logdegret.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How a word becomes an island map", "description": "How Hopper builds a whole driving map from a word or number, how a robot driver proves it can be finished, and why old maps can never change.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "image": "https://logdegret.github.io/img/hopper.jpg", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html" aria-current="page">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<article class="prose"><p class="kicker">DEVLOG</p><h1>How a word becomes an island map</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 25, 2026 · 3 min read</p><p>Type "pancake" into <a href="hopper.html">Hopper</a> and you get a driving map. Type it on another computer and you get the same one, down to the last rock. No map is saved anywhere. The word <em>is</em> the map. Here's how that works.</p>
+<figure><img src="img/hopper-start.jpg" alt="Hopper's start screen with a small map of the islands and a jeep at the start line" width="1280" height="720" loading="lazy"><figcaption>The small map on the left is drawn from the same data as the 3D world</figcaption></figure>
+
+<h2>Random numbers that aren't random</h2>
+<p>Computers are bad at real randomness, and that's useful here. A random number generator is a sum that turns one number into the next. Start it from the same number, called a <b>seed</b>, and you get the same "random" numbers in the same order every time.</p>
+<p>So the game turns your word into a big number and starts there. How many islands? Ask the generator. Where does the road bend? Ask again. Every question gets the same answer as last time, so the same map comes out.</p>
+
+<h2>The problem with one long list of questions</h2>
+<p>If every little thing is a bit random, maps tend to average out and look alike. An earlier version had that problem.</p>
+<p>In the current version, each part of the number has a job. Some digits choose the difficulty, others the outline of the islands, the hills, the season, how the road runs, or which landmarks appear. The big choices are made first and the details are filled in around them. Now one map is a snowy crescent with a castle on it and the next is a ragged desert with a volcano jump.</p>
+
+<h2>Can it be finished?</h2>
+<p>A random map can easily be impossible. One gap a metre too wide and nobody reaches the goal. I didn't want to test maps by hand forever, so the game has a robot driver. It's Inky.</p>
+<p>When you type a new seed, Inky drives the whole map out of sight while you see the loading message. If the goal turns out to be impossible to reach, the number gets another stir and Inky tries the next version. You only ever see a map that Inky has finished, and that drive is the first ghost you can race.</p>
+<p>Inky uses the same car and the same physics as you do. If Inky can reach the goal, so can you. Inky doesn't use the speed tricks that good players know, such as swerving or jumping with the nose down, so a map that passes always has some room to spare. Maps that players build in the editor have a simpler test: you have to finish your own map before you can publish it.</p>
+
+<h2>Why old maps can never change</h2>
+<p>Suppose I make the hills a little nicer. Every seed now gives a slightly different map. Yesterday's best time was set on a road that no longer exists, and somebody's ghost drives through the side of a mountain.</p>
+<p>So an old map maker is never edited. When I want to change something, I add a new version beside it, and each map remembers which version made it. The daily maps switch to the newest one on December 26. The older versions stay in the game, only so that old links and old times still make sense.</p>
+
+<h2>One set of physics</h2>
+<p>The map maker and the car physics are in one file with no graphics in it at all. The page uses it, and so do the server and the tools I test maps with. The physics runs 120 times a second no matter how fast your screen is, so a slow laptop and a gaming PC drive the same car.</p>
+<p>Try your own name as a seed. If you get a good one, send it to somebody and race them.</p>
+<p><a class="btn" href="/infinitian/hopper.html">PLAY HOPPER</a></p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

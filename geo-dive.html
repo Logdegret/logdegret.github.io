@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo Dive: guess the place from its clues · Logdegret Games</title>
+<meta name="description" content="How to play Geo Dive, how the score falls with distance, and the maths of when another clue is worth taking.">
+<link rel="canonical" href="https://logdegret.github.io/geo-dive.html">
+<meta name="google-site-verification" content="DOaItZdFISA6p_u8WDhdoNe1FzS9qRHj3YBzOVMQBVc">
+<meta property="og:title" content="Geo Dive: guess the place from its clues">
+<meta property="og:description" content="How to play Geo Dive, how the score falls with distance, and the maths of when another clue is worth taking.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://logdegret.github.io/geo-dive.html">
+<meta property="og:image" content="https://logdegret.github.io/img/geo-dive.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+<script data-goatcounter="https://logdegret.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Geo Dive: guess the place from its clues", "description": "How to play Geo Dive, how the score falls with distance, and the maths of when another clue is worth taking.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "image": "https://logdegret.github.io/img/geo-dive.jpg", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html" aria-current="page">Games</a><a href="guides.html">Guides</a><a href="devlog.html">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<article class="prose"><p class="kicker">GAME</p><h1>Geo Dive: guess the place from its clues</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 25, 2026 · 2 min read</p><p>Inky the octopus has surfaced somewhere in the world and tells you what's there. You drop a pin on the map where you think it is. There are 99 places in the game, five in each run, and you won't see one again until you've nearly run out of new ones.</p>
+<p><a class="btn" href="/infinitian/geo.html">PLAY GEO DIVE</a></p>
+<figure><img src="img/geo-dive.jpg" alt="Screenshot of Geo Dive" width="1280" height="720" loading="lazy"><figcaption>A first clue about Christmas at the beach, above a pixel map of the world</figcaption></figure>
+
+<h2>How a round works</h2>
+<ol>
+<li>You start with one clue, and it's vague on purpose: food, weather, a habit people have.</li>
+<li>You can ask for up to three more. Each one is more specific, and the last nearly gives it away.</li>
+<li>Tap the map to drop your pin. You can move it as often as you like before you press GUESS.</li>
+<li>The game shows the real spot, how far off you were and your points, up to 1,000.</li>
+</ol>
+<p>On your own there's no timer. In a lobby with friends everyone gets the same five places and 75 seconds for each.</p>
+
+<h2>How distance turns into points</h2>
+<p>Points fall quickly at first and then more slowly. With only the first clue used:</p>
+<div class="table-wrap"><table>
+<tr><th>Your pin is off by</th><th>Points</th></tr>
+<tr><td>0 km</td><td>1,000</td></tr>
+<tr><td>100 km</td><td>951</td></tr>
+<tr><td>500 km</td><td>779</td></tr>
+<tr><td>1,000 km</td><td>607</td></tr>
+<tr><td>2,000 km</td><td>368</td></tr>
+<tr><td>5,000 km</td><td>82</td></tr>
+</table></div>
+<p>So the right country is nearly always good enough. The big losses come from picking the wrong continent.</p>
+
+<h2>When is another clue worth it?</h2>
+<p>With two clues the round is worth 85% of the full score, with three 70%, and with four 55%. Put that together with the distance formula and you can work out how much closer a clue has to bring you to pay for itself:</p>
+<div class="table-wrap"><table>
+<tr><th>Asking for</th><th>Has to bring your pin closer by</th></tr>
+<tr><td>Clue 2</td><td>about 325 km</td></tr>
+<tr><td>Clue 3</td><td>about 390 km</td></tr>
+<tr><td>Clue 4</td><td>about 480 km</td></tr>
+</table></div>
+<p>Those numbers are the same wherever your pin is. That gives a simple rule: if you're torn between two cities in one country, just guess. If you're torn between two continents, take the clue.</p>
+
+<h2>Reading the first clue</h2>
+<ul>
+<li><b>Look for daylight and seasons.</b> "Christmas falls in midsummer" means the Southern Hemisphere. Only four hours of winter sun means the far north.</li>
+<li><b>Greetings give away the language</b>, and a language usually narrows it to a few countries.</li>
+<li><b>Food is a good hint but not proof.</b> Dishes cross borders more than alphabets and calendars do.</li>
+<li><b>If you only know the region, aim for the middle of it.</b> A pin in central Europe is less than 2,000 km from most of the continent, which is worth more than a brave guess in the wrong corner.</li>
+</ul>
+<p>The map's coastline comes from Natural Earth, a free public map dataset. The pixels are drawn by the game.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

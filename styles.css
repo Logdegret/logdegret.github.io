@@ -77,4 +77,15 @@ th{background:var(--panel);font-family:"Pixelify Sans",monospace;font-weight:500
 /* footer */
 .foot{background:var(--deep);border-top:3px solid var(--line);padding:22px 0;color:var(--soft);font-size:.95rem}
 .foot p{margin:.4em 0}
-td:nth-child(2){white-space:nowrap}
+
+/* screenshots */
+.game{padding:0;display:flex;flex-direction:column}
+.game img{display:block;width:100%;height:auto;border-bottom:3px solid var(--line)}
+.game .in{padding:16px 20px 18px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.game .in p{margin:.4em 0 1em;flex:1}
+.game .in .btn{font-size:1rem;padding:8px 14px}
+.game .in{flex-flow:row wrap}.game .in h3,.game .in p{flex:1 0 100%;margin-bottom:.3em}
+figure{margin:1.4em 0}
+figure img{display:block;border:3px solid var(--line);box-shadow:6px 6px 0 #0008}
+figcaption{color:var(--soft);font-size:.88rem;margin-top:10px}
+.hero .shot img{display:block}.hero .shot{padding:0}

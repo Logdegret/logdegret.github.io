@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Infinitian scoring works · Logdegret Games</title>
-<meta name="description" content="The exact maths behind Infinitian&#x27;s depth scores: how answer lists set points from 10 to 100 m, why category size matters, and what the eight ranks mean.">
+<meta name="description" content="How Infinitian decides what an answer is worth: the ranked lists, how much of a list falls in each rank, and what a good score looks like.">
 <link rel="canonical" href="https://logdegret.github.io/infinitian-scoring.html">
 <meta name="google-site-verification" content="DOaItZdFISA6p_u8WDhdoNe1FzS9qRHj3YBzOVMQBVc">
 <meta property="og:title" content="How Infinitian scoring works">
-<meta property="og:description" content="The exact maths behind Infinitian&#x27;s depth scores: how answer lists set points from 10 to 100 m, why category size matters, and what the eight ranks mean.">
+<meta property="og:description" content="How Infinitian decides what an answer is worth: the ranked lists, how much of a list falls in each rank, and what a good score looks like.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://logdegret.github.io/infinitian-scoring.html">
+<meta property="og:image" content="https://logdegret.github.io/img/infinitian.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How Infinitian scoring works", "description": "The exact maths behind Infinitian's depth scores: how answer lists set points from 10 to 100 m, why category size matters, and what the eight ranks mean.", "datePublished": "2026-12-09", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+<script data-goatcounter="https://logdegret.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How Infinitian scoring works", "description": "How Infinitian decides what an answer is worth: the ranked lists, how much of a list falls in each rank, and what a good score looks like.", "datePublished": "2026-12-09", "dateModified": "2026-12-25", "image": "https://logdegret.github.io/img/infinitian.jpg", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,63 +29,57 @@
 <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html" aria-current="page">Guides</a><a href="devlog.html">Devlog</a><a href="about.html">About</a></nav>
 </div></header>
 <main id="main" class="wrap">
-<article class="prose"><p class="kicker">INFINITIAN</p><h1>How Infinitian scoring works</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · 3 min read</p><p>Infinitian's scoring is simple once you see it, and knowing it changes how you play. This guide explains exactly where your metres come from, using real examples from the game's answer lists.</p>
+<article class="prose"><p class="kicker">INFINITIAN</p><h1>How Infinitian scoring works</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · updated December 25, 2026 · 2 min read</p><p>Infinitian has eight ranks and each one is worth a fixed number of points. What isn't obvious is how an answer ends up in a rank. Here's how it works.</p>
+<div class="callout"><b>This changed on December 18.</b> Points used to be spread evenly over the whole list, so an answer could be worth 37 or 84. Now there are only eight possible scores. It's easier to read, and two answers that are about as rare as each other are worth the same.</div>
 
-<h2>Every category is a ranked list</h2>
-<p>Each of the 118 categories has a list of known answers, ordered from the answer people give most readily to the one they give least. The game turns that order into points with one rule:</p>
-<blockquote>The first answer on the list scores 10 m, the last scores 100 m, and every answer in between is spaced evenly.</blockquote>
-<p>In code it's a single line: the answer at position <code>i</code> in a list of <code>n</code> answers is worth <code>10 + round(90 × i ÷ (n − 1))</code> metres.</p>
+<h2>Every question has a ranked list</h2>
+<p>Each question has a list of answers, in order from the one people give first to the one almost nobody gives. How far down that list your answer sits decides its rank:</p>
+<div class="table-wrap"><table>
+<tr><th>Rank</th><th>Points</th><th>Part of the list</th></tr>
+<tr><td><span class="t common">COMMON</span></td><td>10 m</td><td>The first 13%</td></tr>
+<tr><td><span class="t uncommon">UNCOMMON</span></td><td>30 m</td><td>13% to 30%</td></tr>
+<tr><td><span class="t rare">RARE</span></td><td>50 m</td><td>30% to 42%</td></tr>
+<tr><td><span class="t epic">EPIC</span></td><td>60 m</td><td>42% to 56%</td></tr>
+<tr><td><span class="t legendary">LEGENDARY</span></td><td>70 m</td><td>56% to 71%</td></tr>
+<tr><td><span class="t mythic">MYTHIC</span></td><td>80 m</td><td>71% to 85%</td></tr>
+<tr><td><span class="t abyssal">ABYSSAL</span></td><td>90 m</td><td>85% to 99%</td></tr>
+<tr><td><span class="t infinite">INFINITE</span></td><td>100 m</td><td>The very end, usually one answer</td></tr>
+</table></div>
+<p>The jump from COMMON to RARE is 40 points. The jump from RARE to INFINITE is only 50. So the biggest improvement you can make is to stop giving COMMON answers. You don't need to know anything obscure for that.</p>
 
 <h2>A worked example: the Chinese zodiac</h2>
-<p>"A Chinese zodiac animal" has exactly 12 answers, which makes the maths easy to see. Each step down the list is worth about 8 m:</p>
+<p>This list is short enough to show the whole idea:</p>
 <div class="table-wrap"><table>
-<tr><th>Answer</th><th>Depth</th><th>Rank</th></tr>
-<tr><td>Dragon</td><td>10 m</td><td><span class="t common">COMMON</span></td></tr>
-<tr><td>Tiger</td><td>18 m</td><td><span class="t common">COMMON</span></td></tr>
-<tr><td>Rabbit</td><td>26 m</td><td><span class="t common">COMMON</span></td></tr>
-<tr><td>Monkey</td><td>35 m</td><td><span class="t uncommon">UNCOMMON</span></td></tr>
-<tr><td>Dog</td><td>43 m</td><td><span class="t uncommon">UNCOMMON</span></td></tr>
-<tr><td>Horse</td><td>51 m</td><td><span class="t rare">RARE</span></td></tr>
-<tr><td>Rat</td><td>59 m</td><td><span class="t rare">RARE</span></td></tr>
-<tr><td>Pig</td><td>67 m</td><td><span class="t epic">EPIC</span></td></tr>
-<tr><td>Snake</td><td>75 m</td><td><span class="t epic">EPIC</span></td></tr>
-<tr><td>Rooster</td><td>84 m</td><td><span class="t legendary">LEGENDARY</span></td></tr>
-<tr><td>Ox</td><td>92 m</td><td><span class="t mythic">MYTHIC</span></td></tr>
-<tr><td>Goat</td><td>100 m</td><td><span class="t infinite">INFINITE</span></td></tr>
+<tr><th>Rank</th><th>Animals</th></tr>
+<tr><td><span class="t common">COMMON</span></td><td>Dragon, Tiger</td></tr>
+<tr><td><span class="t uncommon">UNCOMMON</span></td><td>Rabbit, Monkey, Dog</td></tr>
+<tr><td><span class="t rare">RARE</span></td><td>Horse</td></tr>
+<tr><td><span class="t epic">EPIC</span></td><td>Rat, Pig</td></tr>
+<tr><td><span class="t legendary">LEGENDARY</span></td><td>Snake</td></tr>
+<tr><td><span class="t mythic">MYTHIC</span></td><td>Rooster</td></tr>
+<tr><td><span class="t abyssal">ABYSSAL</span></td><td>Ox</td></tr>
+<tr><td><span class="t infinite">INFINITE</span></td><td>Goat (sheep and ram count too)</td></tr>
 </table></div>
-<p>Notice that nothing lands in <span class="t abyssal">ABYSSAL</span> (95–99 m). With only 12 answers, the steps are too big to stop there. Small categories are "jumpy": one answer can be worth 8 m more than its neighbour.</p>
+<p>There's nothing hard about "goat". It's worth 100 because it's the one people forget. That's what the game rewards: a rare answer doesn't have to be a difficult one.</p>
 
-<h2>Big categories are finer-grained</h2>
-<p>The largest category, "A US city", has 149 answers, so each step is worth only about 0.6 m. "A chemical element" has all 118 elements, at about 0.77 m a step. In categories this big, every rank from COMMON to ABYSSAL has plenty of answers, and the difference between neighbouring answers barely matters. What matters is which <em>part</em> of the list you reach.</p>
-<p>The smallest categories are "A country in South America" and "A Chinese zodiac animal" (12 answers each), followed by "A Canadian province or territory" and "A planet or dwarf planet" (13 each). Across all 118 categories, the typical list has about 65 answers.</p>
+<h2>Long lists</h2>
+<p>For 208 questions the game has a second, much longer list, with hundreds of extra answers. On those, most of the ABYSSAL and INFINITE answers come from the long list. That's why a dog breed you've known all your life tends to stop at MYTHIC, while "Delaware" can be INFINITE: there are only 50 states, and there are more than 700 dog breeds in the game.</p>
 
-<h2>The ranks</h2>
-<p>Your depth decides your rank. Ranks are fixed bands, the same in every category:</p>
-<div class="table-wrap"><table>
-<tr><th>Rank</th><th>Depth</th></tr>
-<tr><td><span class="t infinite">INFINITE</span></td><td>100 m, the category's rarest known answer</td></tr>
-<tr><td><span class="t abyssal">ABYSSAL</span></td><td>95–99 m</td></tr>
-<tr><td><span class="t mythic">MYTHIC</span></td><td>88–94 m</td></tr>
-<tr><td><span class="t legendary">LEGENDARY</span></td><td>78–87 m</td></tr>
-<tr><td><span class="t epic">EPIC</span></td><td>66–77 m</td></tr>
-<tr><td><span class="t rare">RARE</span></td><td>50–65 m</td></tr>
-<tr><td><span class="t uncommon">UNCOMMON</span></td><td>30–49 m</td></tr>
-<tr><td><span class="t common">COMMON</span></td><td>10–29 m</td></tr>
-</table></div>
-<p>The bands get narrower as they go deeper. COMMON covers 20 m of the list, while MYTHIC covers 7 m and ABYSSAL only 5 m. So the deep ranks really are rare: in a 50-answer category like US states, only one answer is INFINITE and only two are ABYSSAL.</p>
-
-<h2>Answers added by players</h2>
-<p>When players give a real answer the game didn't know, it can be added after an automated daily check (<a href="devlog-ai-answer-checks.html">how that works</a>). These new answers don't take a position in the ordered list. Instead, the check gives each one an obscurity score from 10 to 100, and that becomes its depth. A brand-new answer can therefore score anything from COMMON to INFINITE. If you know a genuinely obscure answer that isn't in the game yet, it may one day be worth a lot.</p>
+<h2>Answers the game learned from players</h2>
+<p>When you give an answer that isn't on any list, an AI judge decides whether it's right and how obscure it is. Its score turns into one of the normal ranks. The lowest it can give is UNCOMMON, because the obvious answers are already on the list. See <a href="devlog-ai-answer-checks.html">how answers are checked</a>.</p>
 
 <h2>What a good run looks like</h2>
-<p>A run has seven prompts, so the maximum is 700 m. Some reference points:</p>
-<ul>
-<li><b>Around 200 m:</b> mostly COMMON and UNCOMMON answers. Everyone starts here.</li>
-<li><b>Around 350 m:</b> averaging RARE. You're consistently avoiding the first answer that comes to mind.</li>
-<li><b>450 m and up:</b> averaging EPIC. This takes real breadth of knowledge and some nerve with the clock.</li>
-</ul>
-<p>A skipped or unknown answer scores 0, which hurts more than a COMMON answer. When time is nearly up, any correct answer beats nothing.</p>
-<p>Ready to dive? <a href="/infinitian/">Play Infinitian</a>, or read <a href="infinitian-tips.html">How to find rare answers</a> first.</p>
+<p>Seven questions at 100 points each makes 700 the maximum.</p>
+<div class="table-wrap"><table>
+<tr><th>Total</th><th>What it takes</th></tr>
+<tr><td>70 m</td><td>Seven COMMON answers</td></tr>
+<tr><td>210 m</td><td>Seven UNCOMMON answers</td></tr>
+<tr><td>350 m</td><td>RARE on average</td></tr>
+<tr><td>420 m</td><td>EPIC on average</td></tr>
+<tr><td>560 m</td><td>MYTHIC on average</td></tr>
+</table></div>
+<p>A skip scores nothing, and one zero costs as much as dropping a MYTHIC. If you're nearly out of time, type any correct answer you have.</p>
+<p>Ready? <a href="/infinitian/infinitian.html">Play Infinitian</a>, or read <a href="infinitian-tips.html">How to find rare answers</a> first.</p>
 </article>
 </main>
 <footer class="foot"><div class="wrap">

@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Real-time multiplayer on Cloudflare&#x27;s free tier · Logdegret Games</title>
-<meta name="description" content="How Infinitian&#x27;s live Duel mode works: one Durable Object per room, WebSockets, server-side turn timers using alarms, and reconnects, all on a free plan.">
+<meta name="description" content="How the parties in Infinitian, Hopper and Snowdown work: one small server object per room, timers that survive sleep, and players who drop out and return.">
 <link rel="canonical" href="https://logdegret.github.io/devlog-duel-rooms.html">
 <meta name="google-site-verification" content="DOaItZdFISA6p_u8WDhdoNe1FzS9qRHj3YBzOVMQBVc">
 <meta property="og:title" content="Real-time multiplayer on Cloudflare&#x27;s free tier">
-<meta property="og:description" content="How Infinitian&#x27;s live Duel mode works: one Durable Object per room, WebSockets, server-side turn timers using alarms, and reconnects, all on a free plan.">
+<meta property="og:description" content="How the parties in Infinitian, Hopper and Snowdown work: one small server object per room, timers that survive sleep, and players who drop out and return.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://logdegret.github.io/devlog-duel-rooms.html">
+<meta property="og:image" content="https://logdegret.github.io/img/infinitian.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Real-time multiplayer on Cloudflare's free tier", "description": "How Infinitian's live Duel mode works: one Durable Object per room, WebSockets, server-side turn timers using alarms, and reconnects, all on a free plan.", "datePublished": "2026-12-09", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+<script data-goatcounter="https://logdegret.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Real-time multiplayer on Cloudflare's free tier", "description": "How the parties in Infinitian, Hopper and Snowdown work: one small server object per room, timers that survive sleep, and players who drop out and return.", "datePublished": "2026-12-09", "dateModified": "2026-12-25", "image": "https://logdegret.github.io/img/infinitian.jpg", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,41 +29,34 @@
 <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html" aria-current="page">Devlog</a><a href="about.html">About</a></nav>
 </div></header>
 <main id="main" class="wrap">
-<article class="prose"><p class="kicker">DEVLOG</p><h1>Real-time multiplayer on Cloudflare&#x27;s free tier</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · 3 min read</p><p>Infinitian's Duel mode is live head-to-head play: two players, one category, alternating turns with a 12-second clock. Real-time multiplayer usually means renting a server. This one runs on Cloudflare's free plan, and this post explains how.</p>
+<article class="prose"><p class="kicker">DEVLOG</p><h1>Real-time multiplayer on Cloudflare&#x27;s free tier</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · updated December 25, 2026 · 3 min read</p><p>This post began as notes on Duel, a mode in Infinitian where two players took turns naming answers. Duel grew into <a href="fishing-spree.html">Fishing Spree</a>, which takes up to 8, and the same kind of room now runs parties in most of the games. It's all still on Cloudflare's free plan.</p>
 
-<h2>The rules the server has to enforce</h2>
-<ul>
-<li>Two players per room, joined with a four-letter code.</li>
-<li>Each round has one category; players take turns naming answers.</li>
-<li>Each turn lasts 12 seconds. Run out of time and you lose one of three lives.</li>
-<li>Nobody may repeat an answer already given in the round.</li>
-<li>When one player has no lives left, the other wins. Both can ask for a rematch.</li>
-</ul>
-<p>If the browser enforced these rules, a player could simply edit the code and give themselves infinite time. So the timer, the turn order and the repeat check all live on the server.</p>
+<h2>What the server has to do</h2>
+<p>In Fishing Spree the server keeps the time, the turn order, the lives and the list of used answers. If your browser did that, anyone could open the developer tools and give themselves a minute per turn.</p>
 
-<h2>One Durable Object per room</h2>
-<p>Cloudflare Workers are small functions that run close to the player. On their own they don't remember anything between requests, which is a problem for a game. <b>Durable Objects</b> solve that: each one is a tiny stateful instance with its own storage, and every request for the same name goes to the same instance.</p>
-<p>So each room code maps to exactly one Durable Object. When you join room <code>QXRB</code>, your WebSocket goes to the <code>QXRB</code> object, and so does your opponent's. That object holds the room's state: players, lives, whose turn it is, the deadline and the answers used so far. On the free plan, Durable Objects have to use SQLite-backed storage, which is a one-line setting in the config file.</p>
+<h2>One object per room</h2>
+<p>Cloudflare Workers are small functions that don't remember anything between requests. <b>Durable Objects</b> do. Each one has its own storage, and everything sent to the same name ends up in the same place. So each room code is one object. If you and I both join room <code>QXRB</code>, we're both talking to the <code>QXRB</code> object, and it knows whose turn it is.</p>
+<p>Players connect with WebSockets, so the server can send news to everyone the moment it happens. When a room goes quiet, the object can go to sleep while the connections stay open. An idle room costs almost nothing.</p>
 
-<h2>WebSockets that can sleep</h2>
-<p>Players connect with WebSockets so the server can push updates instantly. The room uses Cloudflare's <em>hibernatable</em> WebSocket API: when nothing is happening, the object can be evicted from memory while the connections stay open. Each socket carries a small attachment with the player's ID, so when the object wakes up again it still knows who is who.</p>
-
-<h2>Timers with alarms</h2>
-<p>The 12-second turn clock is the interesting part. A normal <code>setTimeout</code> doesn't survive hibernation, so the room uses a Durable Object <b>alarm</b> instead. Every time a turn starts, the server stores the deadline and sets an alarm for that exact moment:</p>
-<pre>s.turn = 1 - idx;
-s.deadline = Date.now() + TURN_MS;   // 12,000 ms
+<h2>A timer that survives sleep</h2>
+<p>That sleep causes a problem. A normal <code>setTimeout</code> disappears with it, and then the hook would never come down. The fix is an <b>alarm</b>, which is saved to storage and wakes the object up:</p>
+<pre>s.deadline = Date.now() + TURN_MS;   // 12,000 ms
 await this.state.storage.setAlarm(s.deadline);</pre>
-<p>If an answer arrives in time, the turn passes over and the alarm is moved. If the alarm fires first, the player whose turn it was loses a life and a new round begins after a short pause. The server allows a grace window of 1.5 seconds for answers already on their way, which keeps the game fair on slower connections.</p>
+<p>Answer in time and the alarm moves to the next player's deadline. If it goes off first, you're on the hook. The server also allows a moment extra for answers that are already on their way, so a slow connection isn't punished.</p>
 
-<h2>Reconnecting</h2>
-<p>Phones drop connections constantly, so a dropped player has to be able to come back. Each browser tab creates a random player ID and keeps it in <code>sessionStorage</code>. When a socket connects with an ID the room already knows, the server closes the old socket and hands the seat to the new one. Refresh the page mid-game and you're back in your seat.</p>
+<h2>People drop out all the time</h2>
+<p>Phones lock, laptops close and wifi disappears. Each tab makes up a random ID and keeps it. When a connection arrives with an ID the room already knows, it gets the old seat back. You can refresh in the middle of a game and carry on.</p>
+<p>The host can disappear too. In a public room, that used to mean everyone sat waiting for a start button nobody was going to press. Public rooms now start by themselves 30 seconds after a second player joins.</p>
+
+<h2>Racing needs different rules</h2>
+<p><a href="hopper.html">Hopper</a> and <a href="snowdown.html">Snowdown</a> send positions several times a second, which is far too much to save. The room just passes them on. Your screen then guesses where each car or skier is now from its last known speed, and slides it gently to the right place when the next message arrives.</p>
+<p>Snowdown adds snowballs. If the server decided who was hit, you could dodge one on your screen and still be knocked over because of the delay. So the skier who might be hit decides, on their own computer, and tells the others. If you jumped it, you really jumped it.</p>
 
 <h2>Room codes</h2>
-<p>Codes are four letters, chosen from an alphabet that leaves out I and O so nobody confuses them with 1 and 0 when reading a code out loud. That gives 24⁴, about 330,000 possible rooms, far more than a small game needs.</p>
+<p>Codes are four letters, and I and O are left out so nobody mixes them up with 1 and 0 when reading a code aloud across a classroom. That still leaves about 330,000 codes.</p>
 
 <h2>What it costs</h2>
-<p>Nothing so far. A Duel is a few dozen small WebSocket messages, and hibernation means idle rooms use almost no compute. The free plan comfortably covers a game this size, and if Infinitian ever outgrew it, the paid plan starts at a few dollars a month.</p>
-<p>Want to try it? <a href="/infinitian/">Open Infinitian</a>, tap DUEL, create a room and send the code to a friend.</p>
+<p>Nothing so far, but only after some hard lessons. The free plan has daily limits, and I've hit two of them. That story is in <a href="devlog-school-day.html">The day a whole school got locked out</a>.</p>
 </article>
 </main>
 <footer class="foot"><div class="wrap">

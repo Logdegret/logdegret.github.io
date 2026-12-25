@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The best starting words for Infinite Wordle · Logdegret Games</title>
-<meta name="description" content="I tested every possible opening word against Infinite Wordle&#x27;s 903-word answer list. CRATE and TRACE come out on top; ADIEU and AUDIO do surprisingly badly.">
+<meta name="description" content="I tested every answer word as an opener against Infinite Wordle&#x27;s 1,995-word list. RAISE and ARISE come out on top. ADIEU and AUDIO do badly.">
 <link rel="canonical" href="https://logdegret.github.io/wordle-starting-words.html">
 <meta name="google-site-verification" content="DOaItZdFISA6p_u8WDhdoNe1FzS9qRHj3YBzOVMQBVc">
 <meta property="og:title" content="The best starting words for Infinite Wordle">
-<meta property="og:description" content="I tested every possible opening word against Infinite Wordle&#x27;s 903-word answer list. CRATE and TRACE come out on top; ADIEU and AUDIO do surprisingly badly.">
+<meta property="og:description" content="I tested every answer word as an opener against Infinite Wordle&#x27;s 1,995-word list. RAISE and ARISE come out on top. ADIEU and AUDIO do badly.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://logdegret.github.io/wordle-starting-words.html">
+<meta property="og:image" content="https://logdegret.github.io/img/infinitian.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The best starting words for Infinite Wordle", "description": "I tested every possible opening word against Infinite Wordle's 903-word answer list. CRATE and TRACE come out on top; ADIEU and AUDIO do surprisingly badly.", "datePublished": "2026-12-09", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+<script data-goatcounter="https://logdegret.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The best starting words for Infinite Wordle", "description": "I tested every answer word as an opener against Infinite Wordle's 1,995-word list. RAISE and ARISE come out on top. ADIEU and AUDIO do badly.", "datePublished": "2026-12-09", "dateModified": "2026-12-25", "image": "https://logdegret.github.io/img/infinitian.jpg", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,48 +29,52 @@
 <nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html" aria-current="page">Guides</a><a href="devlog.html">Devlog</a><a href="about.html">About</a></nav>
 </div></header>
 <main id="main" class="wrap">
-<article class="prose"><p class="kicker">INFINITE WORDLE</p><h1>The best starting words for Infinite Wordle</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · 3 min read</p><p>Everyone has a favourite first word. But which one actually works best? Infinite Wordle draws its answers from a fixed list of 903 common five-letter words, so instead of guessing, I measured it: I tried every word on that list as an opener and checked how much each one narrows down the answer.</p>
+<article class="prose"><p class="kicker">INFINITE WORDLE</p><h1>The best starting words for Infinite Wordle</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 9, 2026 · updated December 25, 2026 · 3 min read</p><p>Everyone has a favourite first word. But which one actually works best? Infinite Wordle draws its answers from a fixed list of 1,995 common five-letter words, so instead of guessing, I measured it: I tried every word on that list as an opener and checked how much each one narrows down the answer.</p>
+
+<div class="callout"><b>Updated December 25.</b> The word list has grown from 903 words to 1,995, so I ran everything again. CRATE and TRACE used to win. They've dropped to 9th and 13th.</div>
 
 <h2>How I measured it</h2>
 <p>A good first guess splits the possible answers into many small groups. After your guess, the colours you get back tell you which group the answer is in. The smaller that group, the easier your second guess.</p>
-<p>For each candidate opener, I calculated the colour pattern it would produce against all 903 answers, then worked out the <b>average number of answers still possible</b> after seeing the colours. Lower is better. I also recorded the worst case (the biggest group you could be left with) and how often the opener comes back completely grey.</p>
+<p>For each candidate opener, I calculated the colour pattern it would produce against all 1,995 answers, then worked out the <b>average number of answers still possible</b> after seeing the colours. Lower is better. I also recorded the worst case (the biggest group you could be left with) and how often the opener comes back completely grey.</p>
 
 <h2>The results</h2>
 <div class="table-wrap"><table>
-<tr><th>Opener</th><th>Answers left (average)</th><th>Worst case</th><th>All grey</th><th>Teal letters (avg)</th></tr>
-<tr><td><b>CRATE</b></td><td>21.0</td><td>58</td><td>6.4%</td><td>0.69</td></tr>
-<tr><td><b>TRACE</b></td><td>21.2</td><td>58</td><td>6.4%</td><td>0.69</td></tr>
-<tr><td>ARISE</td><td>21.4</td><td>61</td><td>6.8%</td><td>0.64</td></tr>
-<tr><td>RAISE</td><td>22.2</td><td>61</td><td>6.8%</td><td>0.60</td></tr>
-<tr><td>CRANE</td><td>23.5</td><td>72</td><td>8.0%</td><td>0.71</td></tr>
-<tr><td>STARE</td><td>24.2</td><td>77</td><td>8.5%</td><td>0.65</td></tr>
-<tr><td>TRADE</td><td>24.5</td><td>73</td><td>8.1%</td><td>0.62</td></tr>
-<tr><td>ALERT</td><td>24.6</td><td>64</td><td>6.0%</td><td>0.44</td></tr>
-<tr><td>SLATE</td><td>25.8</td><td>79</td><td>8.7%</td><td>0.69</td></tr>
-<tr><td>HOUSE</td><td>47.3</td><td>124</td><td>10.7%</td><td>0.53</td></tr>
-<tr><td>ADIEU</td><td>49.7</td><td>100</td><td>7.2%</td><td>0.32</td></tr>
-<tr><td>AUDIO</td><td>76.6</td><td>177</td><td>8.7%</td><td>0.23</td></tr>
+<tr><th>Opener</th><th>Answers left (average)</th><th>Worst case</th><th>All grey</th></tr>
+<tr><td>RAISE</td><td>51.1</td><td>142</td><td>7.1%</td></tr>
+<tr><td>ARISE</td><td>53.4</td><td>142</td><td>7.1%</td></tr>
+<tr><td>IRATE</td><td>53.6</td><td>173</td><td>8.7%</td></tr>
+<tr><td>STARE</td><td>57.3</td><td>187</td><td>9.4%</td></tr>
+<tr><td>SNARE</td><td>58.0</td><td>182</td><td>9.1%</td></tr>
+<tr><td>SLATE</td><td>58.3</td><td>188</td><td>9.4%</td></tr>
+<tr><td>LATER</td><td>60.4</td><td>169</td><td>8.5%</td></tr>
+<tr><td>CRATE</td><td>60.7</td><td>209</td><td>10.5%</td></tr>
+<tr><td>ALERT</td><td>60.8</td><td>169</td><td>8.5%</td></tr>
+<tr><td>TRACE</td><td>61.4</td><td>209</td><td>10.5%</td></tr>
+<tr><td>CRANE</td><td>66.6</td><td>225</td><td>11.3%</td></tr>
+<tr><td>HOUSE</td><td>106.1</td><td>275</td><td>12.1%</td></tr>
+<tr><td>ADIEU</td><td>111.5</td><td>249</td><td>7.2%</td></tr>
+<tr><td>AUDIO</td><td>163.3</td><td>379</td><td>8.2%</td></tr>
 </table></div>
-<p><b>CRATE and TRACE are the best openers for Infinite Wordle</b>, leaving about 21 possible answers on average. That's a 97.7% cut from 903 with a single guess. ARISE and RAISE are close behind.</p>
+<p><b>RAISE is the best opener for Infinite Wordle</b>, leaving about 51 of 1,995 answers on average. That's 97% of the list gone with one guess. ARISE, with the same letters, is right behind it.</p>
 
 <h2>Why vowel-heavy openers do badly</h2>
-<p>ADIEU and AUDIO are popular because they test four vowels at once. But knowing the vowels doesn't help much: almost every word has an A, E or O, so that information doesn't split the list well. AUDIO leaves nearly <b>four times</b> as many answers as CRATE on average.</p>
-<p>The winners share a pattern: two or three of the most frequent consonants (R, T, C, S) plus A and E, in positions where they often appear. That's what the letter counts show.</p>
+<p>ADIEU and AUDIO are popular because they test four vowels at once. But knowing the vowels doesn't help much: almost every word has an A, E or O, so that information doesn't split the list well. AUDIO leaves more than <b>three times</b> as many answers as RAISE.</p>
+<p>The best words share a pattern: two or three common consonants (R, S, T, L, N) with A and E, in places where those letters often appear.</p>
 
 <h2>Letter frequency in the answer list</h2>
-<p>The share of the 903 answer words that contain each letter at least once:</p>
+<p>The share of the 1,995 answer words that contain each letter at least once:</p>
 <div class="table-wrap"><table>
-<tr><th>E</th><th>R</th><th>A</th><th>T</th><th>O</th><th>I</th><th>S</th><th>L</th><th>N</th><th>C</th><th>H</th><th>U</th></tr>
-<tr><td>49%</td><td>42%</td><td>41%</td><td>32%</td><td>30%</td><td>28%</td><td>27%</td><td>27%</td><td>24%</td><td>22%</td><td>19%</td><td>18%</td></tr>
+<tr><th>E</th><th>A</th><th>R</th><th>T</th><th>O</th><th>S</th><th>L</th><th>I</th><th>N</th><th>U</th><th>C</th><th>H</th></tr>
+<tr><td>45%</td><td>39%</td><td>37%</td><td>30%</td><td>29%</td><td>29%</td><td>28%</td><td>28%</td><td>24%</td><td>20%</td><td>19%</td><td>17%</td></tr>
 </table></div>
-<p>Positions matter too. The most common first letters are S (139 answers), C (89) and T (65). The most common last letters are E (194), T (112) and Y (84). CRATE puts C first and E last, two of the most likely spots, which is why it earns so many teal tiles.</p>
+<p>Positions matter too. The most common first letters are S (353 answers), C (161) and T (142). The most common last letters are E (363), Y (296) and T (227).</p>
 
 <h2>The worst openers</h2>
-<p>For fun, the five worst openers in the list are BUDDY, DIZZY, VIVID, PUPPY and FUZZY. FUZZY comes back completely grey about two times in three and leaves more than 400 answers on average. Repeated rare letters are the worst of both worlds.</p>
+<p>For fun, the five worst openers on the list are JIFFY, PUPPY, VIVID, MUMMY and FUZZY. FUZZY comes back completely grey 60% of the time and leaves 763 answers on average. Repeated rare letters are the worst of both worlds.</p>
 
-<h2>Should you always open with CRATE?</h2>
-<p>If you want the best average, yes. But variety is part of the fun of an endless game, and any word from the top ten will serve you well. The difference between CRATE (21.0) and SLATE (25.8) is small compared with the difference your second guess makes. That's covered in <a href="wordle-strategy.html">Infinite Wordle strategy: guesses two to six</a>.</p>
-<p class="small">Method note: these numbers are for Infinite Wordle's own answer list. Other word games use different lists, so their best openers can differ.</p>
+<h2>Should you always open with RAISE?</h2>
+<p>If you want the best average for one guess, yes. But any word near the top of the table will do, and your second guess matters more. I tested some pairs in <a href="wordle-strategy.html">Infinite Wordle strategy: guesses two to six</a>, and a different word came out on top there.</p>
+<p class="small">Method note: these numbers are for Infinite Wordle's own answer list, and every opener except ADIEU is on it. Other word games use other lists, so their best openers can differ.</p>
 </article>
 </main>
 <footer class="foot"><div class="wrap">

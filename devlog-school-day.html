@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The day a whole school got locked out · Logdegret Games</title>
+<meta name="description" content="Why my limits treated a school as one player, how leaderboards used up five million database reads in a day, and what I changed so it doesn&#x27;t happen again.">
+<link rel="canonical" href="https://logdegret.github.io/devlog-school-day.html">
+<meta name="google-site-verification" content="DOaItZdFISA6p_u8WDhdoNe1FzS9qRHj3YBzOVMQBVc">
+<meta property="og:title" content="The day a whole school got locked out">
+<meta property="og:description" content="Why my limits treated a school as one player, how leaderboards used up five million database reads in a day, and what I changed so it doesn&#x27;t happen again.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://logdegret.github.io/devlog-school-day.html">
+<meta property="og:image" content="https://logdegret.github.io/img/infinitian.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4125872061932966" crossorigin="anonymous"></script>
+<script data-goatcounter="https://logdegret.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The day a whole school got locked out", "description": "Why my limits treated a school as one player, how leaderboards used up five million database reads in a day, and what I changed so it doesn't happen again.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "image": "https://logdegret.github.io/img/infinitian.jpg", "author": {"@type": "Person", "name": "Logdegret", "url": "https://logdegret.github.io/about.html"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="34" height="34"><span>LOGDEGRET <b>GAMES</b></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">&#9776;</button>
+<nav id="nav" aria-label="Main"><a href="index.html">Home</a><a href="games.html">Games</a><a href="guides.html">Guides</a><a href="devlog.html" aria-current="page">Devlog</a><a href="about.html">About</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<article class="prose"><p class="kicker">DEVLOG</p><h1>The day a whole school got locked out</h1><p class="byline">By <a href="about.html">Logdegret</a> · December 25, 2026 · 2 min read</p><p>A lot of people play these games at school. That turned out to matter for a reason I hadn't planned for: to a server, a whole school can look like one person.</p>
+
+<h2>One address, hundreds of players</h2>
+<p>Any server on the open internet needs limits, or one person with a script can use up everything. The usual way is to count requests per internet address. So the judge that checks unknown Infinitian answers allowed 40 checks an hour from each address. For one player, that's plenty.</p>
+<p>But a school usually sends all its traffic out through one address. Forty checks an hour, shared between every classroom, is nothing. Once they were gone, the judge stopped answering for everybody in the building, and from their side the game just looked broken.</p>
+<p>Now the main limit counts players. Each browser makes up a random code for itself, and each code gets 60 checks an hour. There's still a limit per address as a safety net, but it's sized for a school and not for a house.</p>
+<p>I then found the same mistake in the leaderboards. The Daily Dive board only counted 25 new players a day from one address, so from the 26th student on, scores weren't added. That's 500 now.</p>
+
+<h2>Five million reads</h2>
+<p>On December 21 the leaderboards, the lobbies and the parties all stopped working at once. When unrelated things fail together, look for what they share. Here it was the database allowance: five million rows read per day on the free plan, and I'd used all of them.</p>
+<p>That sounds impossible for a small site. The cause was how I'd written the leaderboards. To show the board, the server read every score and sorted them. To tell you your place, it counted every row that was faster. With 10 players nobody notices. But if 500 people are on the board and each of them looks at it ten times, that's 2.5 million rows. The cost grows with the <em>square</em> of how popular the game is.</p>
+<p>The fix is a bit silly and works very well. The whole board is also kept as one piece of text in a single row. Showing it reads one row, however many players there are.</p>
+
+<h2>Slow computers</h2>
+<p>School laptops are often slow ones. Two things that ran fine on a fast one went badly there:</p>
+<ul>
+<li>A small AI model that ran in the browser as a backup judge. It froze the page, so I took it out after a day.</li>
+<li>3D effects in Deep Golf. There's now a lighter mode that keeps everything moving with fewer frames.</li>
+</ul>
+
+<h2>What I'd tell someone building a small game</h2>
+<ol>
+<li><b>Count people, not addresses.</b> Keep an address limit, but ask what happens when 500 people share it.</li>
+<li><b>Know your daily limits before you reach them.</b> I ran into two of mine.</li>
+<li><b>Never read a whole table to answer one request.</b></li>
+<li><b>Say what went wrong.</b> "Can't reach the leaderboard right now" is much better than an empty box.</li>
+<li><b>Try it on the worst computer you can find.</b></li>
+</ol>
+<p>If something still isn't working at your school, please <a href="contact.html">tell me</a>.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Logdegret Games</b> · free browser games made by one developer, plus the guides and notes behind them.</p>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<p class="small">© 2026 Logdegret. Game code and writing on this site are original.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

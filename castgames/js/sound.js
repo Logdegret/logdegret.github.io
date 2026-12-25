@@ -1,11 +1,12 @@
 // Every sound is made here in code, so there are no audio files to load.
 let ac, out, nz; const live = () => ac && ac.state === 'running';
+export const audio = () => live() ? { ac, out } : null;   // for games that schedule their own sound
 export function unlock() { if (!ac) { try { ac = new AudioContext() } catch { return } out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .6; out.connect(g).connect(ac.destination); nz = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } if (ac.state === 'suspended') ac.resume().catch(() => {}) }
-function noise(dur, vol, type, f0, f1 = f0, q = 1, at = 0, attack = .002) {
+export function noise(dur, vol, type, f0, f1 = f0, q = 1, at = 0, attack = .002) {
   if (!live()) return; const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nz; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + dur + .05);
 }
-function tone(f, dur, vol, type = 'sine', at = 0, f1 = f) { if (!live()) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05) }
+export function tone(f, dur, vol, type = 'sine', at = 0, f1 = f) { if (!live()) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05) }
 export const snd = {
   tick: () => tone(1100, .05, .12), go: () => { tone(880, .5, .2, 'triangle'); tone(1320, .5, .1) }, join: () => { tone(523, .18, .16, 'triangle'); tone(784, .3, .16, 'triangle', .1) },
   good: () => [659, 880].forEach((f, i) => tone(f, .35, .16, 'triangle', i * .09)), bad: () => tone(200, .3, .18, 'triangle', 0, 130),

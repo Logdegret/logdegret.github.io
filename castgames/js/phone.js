@@ -1,5 +1,6 @@
 // The phone: joins a room, then shows whichever controller the TV asks for ({t:'ui',mode,...}).
 import { joinRoom, newId } from './net.js';
+import { inky } from './inky.js';
 const $ = s => document.querySelector(s), pad = $('#pad'), q = new URLSearchParams(location.search);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
 const store = { get: k => { try { return localStorage.getItem('cast-' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('cast-' + k, v) } catch {} } };
@@ -30,7 +31,7 @@ async function askMotion() {
   try {
     if (typeof DeviceMotionEvent === 'undefined') return;
     if (DeviceMotionEvent.requestPermission) { if (await DeviceMotionEvent.requestPermission() !== 'granted') return }
-    listen(); motion = true; setTimeout(() => { if (!tilt.seen) { motion = false; if (['swing', 'tilt', 'drive'].includes(cur.mode)) show(cur) } }, 1200);
+    listen(); motion = true; setTimeout(() => { if (!tilt.seen) { motion = false; if (['swing', 'tilt', 'drive', 'custom'].includes(cur.mode)) show(cur) } }, 1200);
   } catch {}
 }
 let lock; const awake = async () => { try { lock = await navigator.wakeLock?.request('screen') } catch {} };
@@ -70,16 +71,23 @@ let seen = 0;
 function got(d) {
   if (d.t === 'me') { me = d; document.documentElement.style.setProperty('--me', d.color); $('#who').textContent = d.name; $('#bar').hidden = false; seen = 0 }
   else if (d.t === 'ui') { if (d.n < seen) return; seen = d.n; show(d) }
-  else if (d.t === 'set') { Object.assign(cur, d); modes[cur.mode]?.set?.(d) }
+  else if (d.t === 'set') { const { t, ...o } = d; Object.assign(cur, o); modes[cur.mode]?.set?.(o) }
   else if (d.t === 'buzz') buzz(d.ms);
   else if (d.t === 'bye') { room.close(); joined = false; message('The TV closed the room', 'Scan the new code to play again.') }
 }
 export function show(d) { cur = d; stop(); stop = () => {}; onSwing = null; pad.replaceChildren(); (modes[d.mode] || modes.wait)(d) }
+let extra = null;
 const press = (b, down, up) => { b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId) } catch {} b.classList.add('down'); down(e) }); const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); up?.() } }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('contextmenu', e => e.preventDefault()) };
 
 // ---------- controllers ----------
 const modes = {
-  wait(d) { const m = el('div', 'mid'); m.append(el('h1', '', d.title || 'Look at the TV'), el('p', '', d.text || '')); pad.append(m); if (d.leave) { const b = el('button', '', d.leave); b.onclick = () => room.send({ t: 'in', k: 'skip' }); pad.append(b) } },
+  // a game's own controller, js/pads/NAME.js: export function pad(d, api) builds it and returns {set(changes), stop()}, both optional
+  async custom(d) {
+    extra = null; let mod; try { if (!/^[a-z]+$/.test(d.pad)) return; mod = await import(`./pads/${d.pad}.js`) } catch (e) { console.error(e); if (cur === d) message('This controller did not load', 'Check your connection, then try again.', 'Try again', () => show(d)); return }
+    if (cur !== d) return; const mine = extra = mod.pad(d, { root: pad, el, press, buzz, tilt, get motion() { return motion }, onSwing: f => onSwing = f, send: o => room?.send({ t: 'in', ...o }), stream: o => room?.stream({ t: 'in', ...o }), kid: () => store.get('kid') === '1' }) || {};
+    stop = () => { if (extra === mine) extra = null; mine.stop?.() };
+  },
+  wait(d) { const m = el('div', 'mid'), i = el('div', 'hello'); i.innerHTML = inky(me.color); m.append(i, el('h1', '', d.title || 'Look at the TV'), el('p', '', d.text || '')); pad.append(m); if (d.leave) { const b = el('button', '', d.leave); b.onclick = () => room.send({ t: 'in', k: 'skip' }); pad.append(b) } },
   // {title, text, items:[...], two, once}
   choose(d) {
     if (d.title) pad.append(el('h1', '', d.title)); if (d.text) pad.append(el('p', '', d.text));
@@ -121,9 +129,9 @@ const modes = {
     const label = () => { how.textContent = tilting ? 'Steering: tilt' : 'Steering: thumb'; how.disabled = !motion }; label();
     how.onclick = () => { tilting = !tilting; store.set('steer', tilting ? 'tilt' : 'thumb'); x = 0; label() }; back.onclick = () => room.send({ t: 'in', k: 'reset' });
     press(gas, () => gs = 1, () => gs = 0); press(br, () => b = 1, () => b = 0); if (d.auto) gas.textContent = 'Gas (automatic)';
-    st.onpointerdown = e => { st.setPointerCapture(e.pointerId); x0 = e.clientX }; st.onpointermove = e => { if (x0 != null && !tilting) x = Math.max(-1, Math.min(1, (e.clientX - x0) / (st.clientWidth * .33))) }; st.onpointerup = st.onpointercancel = () => { x0 = null; if (!tilting) x = 0 };
+    st.onpointerdown = e => { st.setPointerCapture(e.pointerId); x0 = e.clientX }; st.onpointermove = e => { if (x0 != null && !tilting) x = Math.max(-1, Math.min(1, (e.clientX - x0) / (st.clientWidth * .24))) }; st.onpointerup = st.onpointercancel = () => { x0 = null; if (!tilting) x = 0 };
     st.append(wheel); pe.append(gas, br); body.append(st, pe); top.append(how, back); pad.append(top, body);
-    let last = '', same = 0; const t = setInterval(() => { if (tilting) { const v = tilt.x * 2.1; x = Math.abs(v) < .06 ? 0 : Math.max(-1, Math.min(1, v)) } wheel.style.transform = `rotate(${x * 100}deg)`; const m = [Math.round(x * 50) / 50, gs, b], k = m.join(); if (k === last && ++same % 12) return; if (room.stream({ t: 'in', k: 'd', m })) { if (k !== last) same = 0; last = k } }, 33);
+    let last = '', same = 0; const t = setInterval(() => { if (tilting) { const v = tilt.x * 3; x = Math.abs(v) < .06 ? 0 : Math.max(-1, Math.min(1, v)) } wheel.style.transform = `rotate(${x * 100}deg)`; const m = [Math.round(x * 50) / 50, gs, b], k = m.join(); if (k === last && ++same % 12) return; if (room.stream({ t: 'in', k: 'd', m })) { if (k !== last) same = 0; last = k } }, 33);
     stop = () => clearInterval(t);
   },
   // swing the phone like a racket; without motion, swipe
@@ -141,6 +149,7 @@ const modes = {
     stop = () => clearInterval(v);
   },
 };
+modes.custom.set = o => extra?.set?.(o);
 modes.tap.set = d => { const b = modes.tap.b; if (!b) return; if (d.label != null) b.textContent = d.label; if (d.off != null) b.classList.toggle('off', d.off) };
 modes.type.set = d => { if (d.title != null) modes.type.head.textContent = d.title; if (d.say) { const x = el('div', '', d.say); modes.type.feed.append(x); while (modes.type.feed.children.length > 5) modes.type.feed.firstChild.remove() } };
 modes.swing.set = d => { if (d.title != null) modes.swing.h.textContent = d.title };

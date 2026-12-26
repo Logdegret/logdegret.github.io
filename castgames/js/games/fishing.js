@@ -1,6 +1,6 @@
 // Fishing: everybody casts from the same old pier at the same time. The heaviest total catch wins; the last seconds count double.
 import { THREE, V, world, sun, surface, trees, mesh, clamp, lerp, rnd, Athlete } from '../kit.js';
-import { tone, noise } from '../sound.js';
+import { tone, noise, play } from '../sound.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const WL = -.75, NEAR = 6, FAR = 24, EDGE = -1.35, STAND = -.75, SLOTS = 8;   // water level (the deck is 0), casting range, front edge of the deck, where people stand
@@ -202,12 +202,12 @@ export async function start(ctx) {
   function stash(m) { const f = m.fish; if (!f) return; m.fish = null; if (m.stash.length >= 3) scene.remove(m.stash.shift()); m.stash.push(f); f.castShadow = false; f.visible = true; f.userData.go = 0; f.userData.p0 = f.position.clone(); f.userData.q0 = f.quaternion.clone(); f.userData.z0 = f.scale.x; const l = Math.min(f.scale.x, .62), k = m.got.length; f.userData.z1 = l; f.userData.p1 = m.bucket.position.clone().add(V(Math.cos(k * 2.1) * .06, .16 + l * .3, Math.sin(k * 2.1) * .06)); f.userData.q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(.16 * Math.sin(k * 2.1), k * 1.3, -Math.PI / 2 - .18 * Math.cos(k * 2.1), 'YXZ')) }
   const drop = m => { if (m.fish) { scene.remove(m.fish); m.fish = null } };
   function land(m) { const { k, kg } = m.catch, twice = gold, w = Math.max(.1, Math.round(kg * 10) / 10) * (twice ? 2 : 1); m.total = Math.round((m.total + w) * 10) / 10; m.got.push([k, w]); if (!m.heavy || w > m.heavy) m.heavy = w; m.show = `${kgs(w)} kg`; m.kind = k; m.ring = 1; splash(m.at, k.len); snd.splash(); snd.good(); ctx.buzz(m.p, [120]); m.sprung = m.at.clone(); go(m, 'show', `${k.n}, ${kgs(w)} kg`); score(); if (k.gold || kg >= 5) { say(`${m.p.name}: ${k.n}, ${kgs(w)} kg!`, 3200); snd.clap(k.s); if (k.gold || kg > 12) snd.win() } }
-  function fail(m, why) { const big = m.catch.kg >= 5; drop(m); splash(m.at, .4); if (why === 'snap') { tone(900, .12, .3, 'sawtooth', 0, 120); noise(.09, .4, 'highpass', 2500, 900) } ctx.buzz(m.p, 300); if (big) say(`${m.p.name} lost a big one`, 1800); go(m, 'snap', why === 'snap' ? 'The line snapped. Stop reeling when the fish runs.' : 'It got away. Keep reeling when it is calm.') }
+  function fail(m, why) { const big = m.catch.kg >= 5; drop(m); splash(m.at, .4); if (why === 'snap' && !play('snap')) { tone(900, .12, .3, 'sawtooth', 0, 120); noise(.09, .4, 'highpass', 2500, 900) } ctx.buzz(m.p, 300); if (big) say(`${m.p.name} lost a big one`, 1800); go(m, 'snap', why === 'snap' ? 'The line snapped. Stop reeling when the fish runs.' : 'It got away. Keep reeling when it is calm.') }
   function end() { if (ended) return; ended = true; const s = [...new Set(all.map(m => m.total))].sort((a, b) => b - a); ctx.end([...(s[0] ? [] : [[]]), ...s.map(v => all.filter(m => m.total === v).map(m => m.p))]) }
 
   function sim(dt) {
     clock += dt; const rest = TIME - clock;
-    if (!gold && rest <= LAST && rest > 0) { gold = true; say('Golden time: double weight!', 4200); glow.style.opacity = 1; snd.go(); for (const m of all) tell(m, m.note) }
+    if (!gold && rest <= LAST && rest > 0) { gold = true; ctx.hurry(); say('Golden time: double weight!', 4200); glow.style.opacity = 1; snd.go(); for (const m of all) tell(m, m.note) }
     if (rest <= 0 && !up) { up = true; snd.win(); const busy = all.filter(m => m.st === 'fight'); say(busy.length ? 'Time! Land that last fish' : 'Time!', 3500); for (const m of all) if (m.st !== 'fight') { if (m.st === 'show') { m.late = 1; tell(m, m.note); padSet(m.p, { s: 'done' }) } else go(m, 'done') } }
     if (up && (rest < -12 || all.every(m => m.st !== 'fight') && rest < -2.2)) end();
     for (const m of all) {

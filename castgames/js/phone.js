@@ -5,8 +5,11 @@ const $ = s => document.querySelector(s), pad = $('#pad'), q = new URLSearchPara
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
 const store = { get: k => { try { return localStorage.getItem('cast-' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('cast-' + k, v) } catch {} } };
 let id = q.get('id') || store.get('id'); if (!/^[a-z0-9]{8,40}$/.test(id || '')) { id = newId(); store.set('id', id) }
-let room, me = {}, joined = false, motion = false, stop = () => {}, cur = { mode: '' }, tvOn = true, linkOn = true;
-const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} };
+let room, me = {}, joined = false, motion = false, stop = () => {}, cur = { mode: '' }, feed = null, tvOn = true, linkOn = true;
+// iPhones can't vibrate from a web page, so there the controller's edge flashes for the bigger moments
+const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); else if ([].concat(ms)[0] >= 40) pad.animate([{ boxShadow: 'inset 0 0 0 9px #fff' }, { boxShadow: 'inset 0 0 0 9px #fff0' }], 320) } catch {} };
+// every button gives a small tick; a button's own buzz comes after this and replaces it
+document.addEventListener('click', e => { if (e.target.closest?.('button')) buzz(10) }, true);
 
 // ---------- tilt and swing ----------
 const tilt = { x: 0, y: 0, a: 0, seen: false }; let onSwing = null, lastSwing = 0, peak = 0, peakAt = 0, dir = 0;
@@ -60,7 +63,7 @@ function connect(code, name, kid) {
   const hi = () => { joined = true; room.send({ t: 'hi', name, kid }) };
   room?.close();
   room = joinRoom(code, id, {
-    ready: hi, msg: got,
+    ready: hi, msg: got, video: t => { feed = new MediaStream([t]); refeed?.() },
     tv: on => { tvOn = on; status(); if (!on && !joined) message('No TV found', `Nothing is showing the code ${code}. Check the code on the TV.`, 'Try again', () => { room.close(); joinScreen() }) },
     state: ok => { linkOn = ok; status() },
     no: why => { if (why === 'moved') return message('Playing in another tab', 'This phone joined again somewhere else.', 'Play here', () => connect(code, name, kid)); joinScreen(why === 'full' ? 'This room is full.' : 'Could not join.') },
@@ -73,21 +76,37 @@ function got(d) {
   else if (d.t === 'ui') { if (d.n < seen) return; seen = d.n; show(d) }
   else if (d.t === 'set') { const { t, ...o } = d; Object.assign(cur, o); modes[cur.mode]?.set?.(o) }
   else if (d.t === 'buzz') buzz(d.ms);
+  else if (d.t === 'kick') { buzz(150); room.close(); joined = false; cur = { mode: '' }; $('#bar').hidden = true; message('You were removed', 'The person at the TV took you out of this room. Ask them to let you back in.', 'Join again', () => joinScreen()) }
   else if (d.t === 'bye') { room.close(); joined = false; message('The TV closed the room', 'Scan the new code to play again.') }
 }
 export function show(d) { cur = d; stop(); stop = () => {}; onSwing = null; pad.replaceChildren(); (modes[d.mode] || modes.wait)(d) }
 let extra = null;
-const press = (b, down, up) => { b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId) } catch {} b.classList.add('down'); down(e) }); const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); up?.() } }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('contextmenu', e => e.preventDefault()) };
+const press = (b, down, up) => { b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId) } catch {} b.classList.add('down'); buzz(12); down(e) }); const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); up?.() } }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('contextmenu', e => e.preventDefault()) };
+
+// The game itself on this phone, beside the steering. body holds the panel st; nothing changes until the first picture arrives.
+let refeed = null;
+function gameView(body, st) {
+  const v = el('video', 'view'), b = el('button', 'eye'); let on = store.get('view') !== '0', at = -1, still = 0; v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+  const ask = () => { room?.send({ t: 'view', on: on && !!feed }); b.hidden = !feed; b.textContent = on ? 'Hide view' : 'Show view'; if (!on) body.classList.remove('seen') };
+  const link = () => { if (feed && v.srcObject !== feed) v.srcObject = feed; v.play?.().catch(() => {}); ask() };
+  b.addEventListener('pointerdown', e => e.stopPropagation()); b.onclick = () => { on = !on; store.set('view', on ? '1' : '0'); link() };
+  body.prepend(v); st.append(b); refeed = link; link();
+  // if the picture stops coming, the normal controller returns
+  const t = setInterval(() => { const live = v.videoWidth > 2 && v.currentTime !== at; at = v.currentTime; still = live ? 0 : still + 1; body.classList.toggle('seen', on && v.videoWidth > 2 && still < 8) }, 250);
+  return () => { clearInterval(t); if (refeed === link) refeed = null; v.srcObject = null; room?.send({ t: 'view', on: false }) };
+}
 
 // ---------- controllers ----------
 const modes = {
   // a game's own controller, js/pads/NAME.js: export function pad(d, api) builds it and returns {set(changes), stop()}, both optional
   async custom(d) {
     extra = null; let mod; try { if (!/^[a-z]+$/.test(d.pad)) return; mod = await import(`./pads/${d.pad}.js`) } catch (e) { console.error(e); if (cur === d) message('This controller did not load', 'Check your connection, then try again.', 'Try again', () => show(d)); return }
-    if (cur !== d) return; const mine = extra = mod.pad(d, { root: pad, el, press, buzz, tilt, get motion() { return motion }, onSwing: f => onSwing = f, send: o => room?.send({ t: 'in', ...o }), stream: o => room?.stream({ t: 'in', ...o }), kid: () => store.get('kid') === '1' }) || {};
+    if (cur !== d) return; const mine = extra = mod.pad(d, { root: pad, el, press, buzz, tilt, get motion() { return motion }, onSwing: f => onSwing = f, send: o => room?.send({ t: 'in', ...o }), stream: o => room?.stream({ t: 'in', ...o }), kid: () => store.get('kid') === '1', gameView }) || {};
     stop = () => { if (extra === mine) extra = null; mine.stop?.() };
   },
   wait(d) { const m = el('div', 'mid'), i = el('div', 'hello'); i.innerHTML = inky(me.color); m.append(i, el('h1', '', d.title || 'Look at the TV'), el('p', '', d.text || '')); pad.append(m); if (d.leave) { const b = el('button', '', d.leave); b.onclick = () => room.send({ t: 'in', k: 'skip' }); pad.append(b) } },
+  // {title, text, pad} the game is loading; pad: fetch the game's own controller already
+  load(d) { const m = el('div', 'mid'), i = el('div', 'hello'), b = el('div', 'bar'); i.innerHTML = inky(me.color); b.append(el('i')); m.setAttribute('role', 'status'); m.append(i, el('h1', '', d.title || ''), el('p', '', d.text || ''), b, el('b', '', 'Loading')); pad.append(m); if (/^[a-z]+$/.test(d.pad || '')) import(`./pads/${d.pad}.js`).catch(() => {}) },
   // {title, text, items:[...], two, once}
   choose(d) {
     if (d.title) pad.append(el('h1', '', d.title)); if (d.text) pad.append(el('p', '', d.text));
@@ -130,9 +149,9 @@ const modes = {
     how.onclick = () => { tilting = !tilting; store.set('steer', tilting ? 'tilt' : 'thumb'); x = 0; label() }; back.onclick = () => room.send({ t: 'in', k: 'reset' });
     press(gas, () => gs = 1, () => gs = 0); press(br, () => b = 1, () => b = 0); if (d.auto) gas.textContent = 'Gas (automatic)';
     st.onpointerdown = e => { st.setPointerCapture(e.pointerId); x0 = e.clientX }; st.onpointermove = e => { if (x0 != null && !tilting) x = Math.max(-1, Math.min(1, (e.clientX - x0) / (st.clientWidth * .24))) }; st.onpointerup = st.onpointercancel = () => { x0 = null; if (!tilting) x = 0 };
-    st.append(wheel); pe.append(gas, br); body.append(st, pe); top.append(how, back); pad.append(top, body);
+    st.append(wheel); pe.append(gas, br); body.append(st, pe); top.append(how, back); pad.append(top, body); const unview = d.view ? gameView(body, st) : () => {};
     let last = '', same = 0; const t = setInterval(() => { if (tilting) { const v = tilt.x * 3; x = Math.abs(v) < .06 ? 0 : Math.max(-1, Math.min(1, v)) } wheel.style.transform = `rotate(${x * 100}deg)`; const m = [Math.round(x * 50) / 50, gs, b], k = m.join(); if (k === last && ++same % 12) return; if (room.stream({ t: 'in', k: 'd', m })) { if (k !== last) same = 0; last = k } }, 33);
-    stop = () => clearInterval(t);
+    stop = () => { clearInterval(t); unview() };
   },
   // swing the phone like a racket; without motion, swipe
   swing(d) {

@@ -3,7 +3,7 @@
 import { THREE, V, world, sun, trees, mesh, clamp, lerp, Athlete } from '../kit.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { tone, noise } from '../sound.js';
+import { tone, noise, play } from '../sound.js';
 //<course>
 const R = .045, CUP = .095, MU = 1.05, PULL = 7, LIMIT = 7, STEP = 1 / 240;   // ball and cup size (m), rolling drag and slope pull (m/s²)
 const mix = (a, b, t) => a + (b - a) * t, sat = v => Math.max(0, Math.min(1, v)), ss = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t) };
@@ -266,13 +266,13 @@ export async function start(ctx) {
   function finishGame() { if (over) return; over = true; st = 'end'; const m = new Map(); for (const b of balls) { const t = total(b); (m.get(t) || m.set(t, []).get(t)).push(b.p) } ctx.end([...m.keys()].sort((a, b) => a - b).map(k => m.get(k))) }
 
   // ---------- playing ----------
-  function hit(b, sa, p) { if (st !== 'play' || b.st !== 'aim') return; if (Math.abs(sa - b.sa) > .0015) { b.sa = sa; b.aim = toWorld(b, sa) } b.fx = b.x; b.fz = b.z; b.swing = 0; putt(b, b.aim, p); b.n++; b.st = 'roll'; b.p1 = 0; b.line.m.visible = false; b.pow.hidden = true; b.msg = ['Rolling', 'Look at the TV.']; tell(b); chips(); noise(.035, .3 + p * .5, 'bandpass', 1500, 900, 1.6); tone(620 + p * 160, .06, .16 + p * .25, 'triangle', 0, 380) }
+  function hit(b, sa, p) { if (st !== 'play' || b.st !== 'aim') return; if (Math.abs(sa - b.sa) > .0015) { b.sa = sa; b.aim = toWorld(b, sa) } b.fx = b.x; b.fz = b.z; b.swing = 0; putt(b, b.aim, p); b.n++; b.st = 'roll'; b.p1 = 0; b.line.m.visible = false; b.pow.hidden = true; b.msg = ['Rolling', 'Look at the TV.']; tell(b); chips(); if (!play('putt', .4 + p * .6)) { noise(.035, .3 + p * .5, 'bandpass', 1500, 900, 1.6); tone(620 + p * 160, .06, .16 + p * .25, 'triangle', 0, 380) } }
   function splash(b) { const y = -.085; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(dropGeo, splashMat), a = Math.random() * 6.28, s = .3 + Math.random() * .7; m.userData.shared = true; m.position.set(b.x, y, b.z); scene.add(m); drops.push({ m, vx: Math.cos(a) * s * .6, vy: 1 + Math.random() * 1.1, vz: Math.sin(a) * s * .6, t: 0 }) } for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), rippleMat.clone()); keep.push(m.material); m.position.set(b.x, y + .006 + i * .002, b.z); m.scale.setScalar(.01); scene.add(m); drops.push({ m, ring: 1, t: -i * .18 }) } snd.splash(); noise(.5, .3, 'lowpass', 900, 200) }
   function step(b, time) {
     const e = roll(c, b, time); if (!e) return; const q = Math.min(1, (b.hit || 0) / 3);
     if (e === 'wall' || e === 'blade') { if (clock - (b.knock || 0) > .06) { b.knock = clock; HOLES[today[hole]].edge === 'stone' ? tone(900 + q * 500, .05, .08 + q * .2, 'triangle', 0, 600) : tone(300 + q * 90, .07, .1 + q * .3, 'triangle', 0, 190); noise(.03, .06 + q * .25, 'bandpass', 1100, 700, 1.4) } }
     else if (e === 'lip') tone(1500, .05, .08, 'triangle', 0, 1100);
-    else if (e === 'cup') { for (let i = 0; i < 4; i++) { tone(720 - i * 60, .05, .2 - i * .04, 'triangle', i * .075, 420); noise(.03, .14 - i * .03, 'bandpass', 1300, 800, 2, i * .075) } b.vx *= .5; b.vz *= .5; ctx.buzz(b.p, b.n === 1 ? 250 : 120) }
+    else if (e === 'cup') { if (!play('cup', .9)) for (let i = 0; i < 4; i++) { tone(720 - i * 60, .05, .2 - i * .04, 'triangle', i * .075, 420); noise(.03, .14 - i * .03, 'bandpass', 1300, 800, 2, i * .075) } b.vx *= .5; b.vz *= .5; ctx.buzz(b.p, b.n === 1 ? 250 : 120) }
     else if (e === 'in') { finish(b, 'in'); b.n <= H.par ? snd.win() : snd.good(); if (b.n === 1) snd.clap(1.4) }
     else if (e === 'wet') { splash(b); ctx.buzz(b.p, 200); b.st = 'wet'; b.back = clock + 1.3; b.n++; b.msg = ['Splash!', 'One extra stroke.']; tell(b); chips() }
     else if (e === 'stop') { b.vx = b.vz = 0; b.n >= LIMIT ? finish(b, 'max') : ready(b) }

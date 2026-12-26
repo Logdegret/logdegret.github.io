@@ -1,4 +1,4 @@
-// Boat Battle controller: steer by tilt or thumb, Gas, Boost and Reverse. Options: {auto, ready, note}
+// Boat Battle controller: steer by tilt or thumb, Gas, Boost and Reverse. Options: {auto, ready, note, view}
 let thumb = false;   // remembered between rounds
 export function pad(d, api) {
   const { el, press, root } = api; let x = 0, x0 = null, pid = null, gas = 0, rev = 0, boost = 0, ready = d.ready !== false, last = '', same = 0;
@@ -11,10 +11,10 @@ export function pad(d, api) {
   press(ga, () => gas = 1, () => gas = 0); press(re, () => rev = 1, () => rev = 0); press(bo, () => { boost = 1; if (ready) api.buzz(25) }, () => boost = 0);
   const end = e => { if (e.pointerId !== pid) return; pid = x0 = null; if (!tilting()) x = 0 };
   st.onpointerdown = e => { if (pid != null) return; e.preventDefault(); try { st.setPointerCapture(e.pointerId) } catch {} pid = e.pointerId; x0 = e.clientX }; st.onpointermove = e => { if (e.pointerId === pid && !tilting()) x = Math.max(-1, Math.min(1, (e.clientX - x0) / Math.max(40, st.clientWidth * .24))) }; st.onpointerup = st.onpointercancel = end;
-  st.append(wheel); pe.append(bo, ga, re); body.append(st, pe); top.append(how, note); root.append(top, body);
+  st.append(wheel); pe.append(bo, ga, re); body.append(st, pe); top.append(how, note); root.append(top, body); const unview = d.view ? api.gameView(body, st) : () => {};
   const t = setInterval(() => {
     if (tilting()) { const v = api.tilt.x * 3; x = Math.abs(v) < .06 ? 0 : Math.max(-1, Math.min(1, v)) } wheel.style.transform = `rotate(${x * 100}deg)`;
     const m = [Math.round(x * 50) / 50, gas, rev, boost], k = m.join(); if (k === last && ++same % 12) return; if (api.stream({ k: 'd', m })) { if (k !== last) same = 0; last = k }
   }, 34);
-  return { set(o) { if (o.ready != null) { ready = !!o.ready; paint() } if (o.note != null) note.textContent = o.note; label() }, stop() { clearInterval(t) } };
+  return { set(o) { if (o.ready != null) { ready = !!o.ready; paint() } if (o.note != null) note.textContent = o.note; label() }, stop() { clearInterval(t); unview() } };
 }

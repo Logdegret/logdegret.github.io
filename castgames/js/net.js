@@ -25,13 +25,13 @@ function socket(path, onMsg, onState) {
 
 // the TV's side. on: {msg(id, d), in(id), out(id), state(ok), taken()}
 export function hostRoom(code, key, on) {
-  const pads = new Map();   // id -> {pc, sure, fast}
+  const pads = new Map(), blocked = new Set();   // id -> {pc, sure, fast, video}
   const s = socket(() => `/cast/${code}?role=tv&id=${key}`, async m => {
     if (m.t === 'no') { s.close(); return on.taken(m.x) }
     if (m.t === 'pads') return m.ids.forEach(on.in);
     if (m.t === 'in') return on.in(m.id);
     if (m.t === 'out') { if (!direct(m.id)) on.out(m.id); return }   // the room link dropped but the direct one is alive: still playing
-    if (!m.from || !m.d) return;
+    if (!m.from || !m.d || blocked.has(m.from) && m.d.t !== 'hi') return;
     if (m.d.t === 'offer') return answer(m.from, m.d);
     if (m.d.t === 'ice') { const p = pads.get(m.from); if (p && m.d.c) p.pc.addIceCandidate(m.d.c).catch(() => {}); return }
     on.msg(m.from, m.d);
@@ -42,16 +42,24 @@ export function hostRoom(code, key, on) {
     const pc = new RTCPeerConnection(ICE), p = { pc }; pads.set(id, p);
     pc.onicecandidate = e => e.candidate && s.send({ to: id, d: { t: 'ice', c: e.candidate } });
     pc.ondatachannel = e => { p[e.channel.label] = e.channel; e.channel.onmessage = x => { let m; try { m = JSON.parse(x.data) } catch { return } on.msg(id, m) }; e.channel.onclose = () => { if (pads.get(id) === p) { pads.delete(id); on.out(id, true) } } };
-    try { await pc.setRemoteDescription(d.sdp); await pc.setLocalDescription(await pc.createAnswer()); s.send({ to: id, d: { t: 'answer', sdp: pc.localDescription } }) } catch {}
+    try { await pc.setRemoteDescription(d.sdp); const v = pc.getTransceivers().find(t => t.receiver.track.kind === 'video'); if (v) { v.direction = 'sendonly'; p.video = v.sender } await pc.setLocalDescription(await pc.createAnswer()); s.send({ to: id, d: { t: 'answer', sdp: pc.localDescription } }) } catch {}
   }
   return {
     direct,
     send(id, d) { if (direct(id)) try { return pads.get(id).sure.send(JSON.stringify(d)) } catch {} s.send({ to: id, d }) },
+    canVideo: id => direct(id) && !!pads.get(id).video,
+    // the picture on a phone: a video track, or null to stop
+    video(id, track) {
+      const p = pads.get(id), v = p?.video; if (!v || (p.track || null) === track) return; p.track = track;
+      v.replaceTrack(track).then(() => { const o = v.getParameters(); if (track && o.encodings?.[0]) { o.encodings[0].maxBitrate = 900000; return v.setParameters(o) } }).catch(() => {});
+    },
+    // a removed phone stays out until allow(id)
+    drop(id) { const p = pads.get(id); pads.delete(id); p?.pc.close() }, block: id => blocked.add(id), allow: id => blocked.delete(id),
     close() { s.close(); for (const p of pads.values()) p.pc.close() },
   };
 }
 
-// a phone's side. on: {msg(d), tv(on), state(ok), no(why), ready()}
+// a phone's side. on: {msg(d), tv(on), state(ok), no(why), ready(), video(track)}
 export function joinRoom(code, id, on) {
   let pc, sure, fast, tries = 0, lastFast = 0;
   const s = socket(() => `/cast/${code}?role=pad&id=${id}`, m => {
@@ -66,6 +74,7 @@ export function joinRoom(code, id, on) {
     if (!window.RTCPeerConnection || new URLSearchParams(location.search).has('relay')) return;
     pc?.close(); const me = pc = new RTCPeerConnection(ICE);
     sure = pc.createDataChannel('sure'); fast = pc.createDataChannel('fast', { ordered: false, maxRetransmits: 0 });
+    try { pc.addTransceiver('video', { direction: 'recvonly' }); pc.ontrack = e => me === pc && on.video(e.track) } catch {}   // the TV sends a picture here in some games
     sure.onmessage = e => { let d; try { d = JSON.parse(e.data) } catch { return } on.msg(d) };
     sure.onclose = () => { if (me === pc) retry() };
     pc.onicecandidate = e => e.candidate && s.send({ d: { t: 'ice', c: e.candidate } });
@@ -83,6 +92,6 @@ export function joinRoom(code, id, on) {
       const now = performance.now(), ok = fast?.readyState === 'open'; if (now - lastFast < (ok ? 30 : 110)) return false; lastFast = now;
       if (ok) try { fast.send(JSON.stringify(d)); return true } catch {} return s.send({ d });
     },
-    close() { s.close(); pc?.close() },
+    close() { tries = 9; s.close(); pc?.close() },
   };
 }

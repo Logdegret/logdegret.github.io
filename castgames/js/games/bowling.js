@@ -1,6 +1,6 @@
 // Bowling: real pins knocked over by a real ball. Metres and seconds; the foul line is z = 0 and the pins stand towards -z.
 import { THREE, V, world, sun, surface, mesh, clamp, lerp, rnd, Athlete } from '../kit.js';
-import { noise, tone, play } from '../sound.js';
+import { noise, tone } from '../sound.js';
 
 // ---------- scoring ----------
 // ten-pin rules for a game of n frames; the last frame has the bonus balls. total stays null while a strike or spare waits for its bonus
@@ -131,8 +131,6 @@ function maskArt() { return texture(canvas(2048, 256, (g, w, h) => { const s = g
   ['#7d3a63', '#562c55', '#331e42', '#1a1128'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); const o = rnd(20); for (let x = 0; x <= w; x += 4) g.lineTo(x, h * (.5 + k * .125) - 34 * (noise3(x * .006 * (1 + k * .3) + o, k, 1) - .4) - 9 * noise3(x * .04 + o, k, 2)); g.lineTo(w, h); g.fill() }); g.fillStyle = '#0e0a18'; for (let x = 0; x < w; x += rnd(9, 30)) { const b = h * rnd(.93, 1), t = rnd(18, 46); g.beginPath(); g.moveTo(x, b - t); g.quadraticCurveTo(x + 3, b - t * .4, x + t * .24, b); g.lineTo(x - t * .24, b); g.quadraticCurveTo(x - 3, b - t * .4, x, b - t); g.fill() } })) }
 
 function sound(k, v) {
-  // one recording holds the whole crash, so it plays once a roll
-  if (k === 'pin' && play('pins', .45 + v * .55, 1, 4) || k === 'gutter' && play('gutter', .8, 1, 2)) return;
   if (k === 'pin') { noise(.045, .25 + v * .6, 'bandpass', 1500 + rnd(900), 900, 1.6); tone(620 + rnd(420), .07, .1 + v * .28, 'triangle', 0, 380); if (v > .5) noise(.22, v * .25, 'lowpass', 900, 200) }
   else if (k === 'drop') { noise(.12, .5 * v + .15, 'lowpass', 380, 90); tone(88, .14, .5 * v + .1, 'sine', 0, 52) } else if (k === 'gutter') { noise(.3, .4, 'lowpass', 500, 140); tone(120, .25, .3, 'sine', 0, 70) }
   else if (k === 'rail') { noise(.08, .35, 'lowpass', 800, 250); tone(190, .1, .25, 'sine', 0, 120) } else if (k === 'pit') { noise(.35, .5 * v + .1, 'lowpass', 300, 70); tone(60, .3, .5 * v, 'sine', 0, 38) }

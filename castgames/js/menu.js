@@ -12,7 +12,7 @@ const RIDERS = ['#f2382f', '#ffc21a', '#9a4df0', '#2fb84f'];
 export function sky(el) { const s = el('div', 'sky'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = [1, 2, 3, 4].map(n => `<div class="float f${n}">${inky(RIDERS[n - 1], 'rider')}${cloud(n)}</div>`).join(''); return s }
 
 let filter = 0;
-export function menu({ el, games, code, url, sel, onPick, onPlay, onTour, onPeople }) {
+export function menu({ el, games, code, url, sel, onPick, onPlay, onTour }) {
   const root = el('div', 'menu'), bar = el('div', 'filters'), wheel = el('div', 'wheel'), low = el('div', 'low'); let people = [], list = [];
   bar.setAttribute('role', 'group'); bar.ariaLabel = 'Kinds of game';
   FILTERS.forEach(([name, test], i) => { const b = el('button', '', name); b.append(el('i', '', games.filter(test).length)); b.onclick = () => { filter = i; layout() }; bar.append(b) });
@@ -26,7 +26,7 @@ export function menu({ el, games, code, url, sel, onPick, onPlay, onTour, onPeop
   const info = el('section', 'info'), name = el('h1'), blurb = el('p', 'blurb'), frame = el('div', 'frame'), shot = el('img'), how = el('p', 'how'); shot.alt = ''; shot.onerror = () => { shot.onerror = null; shot.src = `assets/shot-${games[sel].id}.webp` };
   frame.append(shot, el('span', '', 'On your phone')); info.append(name, blurb, frame, how);
   const crew = el('section', 'crew'), ch = el('div', 'head'), count = el('span'), slots = el('div', 'slots'), go = el('button', 'play'), wait = el('p', 'wait'), more = el('div', 'more'), tour = el('button', '', 'Tournament'), far = el('button', '', 'Invite friends far away');
-  const out = el('button', 'gone'); out.hidden = true; out.onclick = onPeople; ch.append(el('h2', '', 'Your crew'), out, count); go.onclick = start; tour.onclick = onTour; far.onclick = invite; more.append(tour, far); crew.append(ch, slots, go, wait, more);
+  ch.append(el('h2', '', 'Your crew'), count); go.onclick = start; tour.onclick = onTour; far.onclick = invite; more.append(tour, far); crew.append(ch, slots, go, wait, more);
   const join = el('section', 'join'), card = el('div', 'qr'), k = qr(0, 'M'), copy = el('button', 'code'), u = new URL(url); k.addData(url); k.make(); card.innerHTML = k.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); card.querySelector('svg').setAttribute('aria-label', 'QR code to join');
   copy.append(el('b', '', code)); copy.title = 'Copy the join link'; copy.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(url) } catch { ok = false } note.textContent = ok ? 'Join link copied' : url; setTimeout(() => note.textContent = where, 2500) };
   const where = /^(localhost|127\.)/.test(u.hostname) ? 'Test address: phones can only join the published site.' : `or open ${u.host}${u.pathname}`, note = el('p', 'where', where); join.append(el('h2', '', 'Scan to join'), card, copy, note);
@@ -50,7 +50,7 @@ export function menu({ el, games, code, url, sel, onPick, onPlay, onTour, onPeop
     const o = games[sel], need = o.min - people.length; go.hidden = need > 0; go.textContent = `Play ${o.title}`; tour.hidden = !people.length; wait.hidden = need <= 0; wait.textContent = people.length ? `${o.title} needs ${o.min} players` : 'Scan to play';
   }
   function update(p) {
-    people = p; count.textContent = `${p.length} of 8`; slots.replaceChildren(...Array.from({ length: 8 }, (_, i) => { const x = p[i], s = el(x ? 'button' : 'div', 'slot' + (x ? ' in' : '')); s.innerHTML = inky(x?.color || '#0000'); if (x) { s.append(el('b', '', x.name)); if (x.kid) s.append(el('small', '', 'extra help')); s.append(el('i', 'x', '×')); s.title = `Remove ${x.name}`; s.ariaLabel = `Remove ${x.name}`; s.onclick = onPeople } return s })); state();
+    people = p; count.textContent = `${p.length} of 8`; slots.replaceChildren(...Array.from({ length: 8 }, (_, i) => { const x = p[i], s = el('div', 'slot' + (x ? ' in' : '')); s.innerHTML = inky(x?.color || '#0000'); if (x) { s.append(el('b', '', x.name)); if (x.kid) s.append(el('small', '', 'extra help')) } return s })); state();
   }
   function invite() {
     const d = el('dialog', 'far'), l = el('input'), row = el('div', 'row'), b = el('button', 'play', 'Copy link'), x = el('button', '', 'Close'); l.readOnly = true; l.value = url; l.ariaLabel = 'Join link'; l.onfocus = () => l.select();
@@ -61,6 +61,5 @@ export function menu({ el, games, code, url, sel, onPick, onPlay, onTour, onPeop
     if (root.querySelector('dialog')) return; const p = list.indexOf(sel), rows = list.length > 5 ? 2 : 1, cols = Math.ceil(list.length / rows), h = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (h) pick(list[Math.min(list.length - 1, ((Math.floor(p / rows) + h + cols) % cols) * rows + p % rows)]); else if (/^Arrow(Up|Down)$/.test(e.key) && rows === 2) pick(list[p ^ 1]); else if (e.key === 'Enter' && (document.activeElement === document.body || wheel.contains(document.activeElement))) start(); else return; e.preventDefault(); if (wheel.contains(document.activeElement)) document.activeElement.blur();
   }
-  const gone = k => { out.hidden = !k; out.textContent = `${k} removed` };
-  layout(); update([]); return { root, update, key, gone };
+  layout(); update([]); return { root, update, key };
 }

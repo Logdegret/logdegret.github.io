@@ -76,11 +76,13 @@ const TREES = [
 ];
 export async function trees(list, scale = 1) {   // list: [x, y, z, size, which]
   const out = new THREE.Group(), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
-  for (const k of [0, 1]) { const l = list.filter(t => t[4] === k); if (!l.length) continue; const im = new THREE.InstancedMesh(TREES[k](), m, l.length), o = new THREE.Object3D(); im.frustumCulled = false; im.castShadow = l.length < 90; l.forEach((t, i) => { const s = t[3] * scale * .8; o.position.set(t[0], t[1], t[2]); o.rotation.y = i * 2.4; o.scale.set(s * (.92 + i % 5 * .05), s, s * (.92 + i % 5 * .05)); o.updateMatrix(); im.setMatrixAt(i, o.matrix) }); out.add(im) } return out;
+  for (const k of [0, 1]) { const all = list.filter(t => t[4] === k); if (!all.length) continue; const geo = TREES[k](), cells = new Map(); for (const t of all) { const c = all.length < 90 ? 0 : Math.floor(t[0] / 90) + ',' + Math.floor(t[2] / 90); cells.has(c) ? cells.get(c).push(t) : cells.set(c, [t]) } for (const l of cells.values()) { const im = new THREE.InstancedMesh(geo, m, l.length), o = new THREE.Object3D(); im.castShadow = all.length < 90; l.forEach((t, i) => { const s = t[3] * scale * .8; o.position.set(t[0], t[1], t[2]); o.rotation.y = i * 2.4; o.scale.set(s * (.92 + i % 5 * .05), s, s * (.92 + i % 5 * .05)); o.updateMatrix(); im.setMatrixAt(i, o.matrix) }); im.computeBoundingSphere(); out.add(im) } } return out;
 }
 
 // ---------- Inky, as tall as a person, with the poses the games ask for ----------
 const RINGS = 13, SIDES = 9, a1 = V(), b1 = V(), t1 = V(), n1 = V(), q1 = V();
+// the corners of a tentacle's cross-section, worked out once
+const CX = Array.from({ length: SIDES }, (_, j) => Math.cos(j / SIDES * Math.PI * 2)), SX = Array.from({ length: SIDES }, (_, j) => Math.sin(j / SIDES * Math.PI * 2));
 class Tentacle {
   constructor(m, r0, r1) {
     this.r = [r0, r1]; const g = this.g = new THREE.BufferGeometry(), ix = []; this.p = new THREE.BufferAttribute(new Float32Array(RINGS * SIDES * 3), 3); this.n = new THREE.BufferAttribute(new Float32Array(RINGS * SIDES * 3), 3); g.setAttribute('position', this.p); g.setAttribute('normal', this.n);
@@ -93,7 +95,7 @@ class Tentacle {
       const cap = Math.max(0, i - body) / 3, t = Math.min(1, i / body), u = 1 - t, th = cap * Math.PI / 2; q1.copy(a).multiplyScalar(u * u * u).addScaledVector(b, 3 * u * u * t).addScaledVector(c, 3 * u * t * t).addScaledVector(d, t * t * t);
       t1.copy(b).sub(a).multiplyScalar(u * u).addScaledVector(a1.copy(c).sub(b), 2 * u * t).addScaledVector(a1.copy(d).sub(c), t * t); if (t1.lengthSq() < 1e-8) t1.set(0, -1, 0); t1.normalize(); n1.addScaledVector(t1, -n1.dot(t1)); if (n1.lengthSq() < 1e-6) n1.set(1, 0, 0).addScaledVector(t1, -t1.x); n1.normalize(); b1.crossVectors(t1, n1);
       const r = lerp(r0, r1, t), rr = r * Math.cos(th), s = Math.sin(th); q1.addScaledVector(t1, r * s);
-      for (let j = 0; j < SIDES; j++) { const w = j / SIDES * Math.PI * 2, x = Math.cos(w), y = Math.sin(w), k = (i * SIDES + j) * 3; for (const [e, f] of [[0, 'x'], [1, 'y'], [2, 'z']]) { const o = n1[f] * x + b1[f] * y; P[k + e] = q1[f] + o * rr; N[k + e] = o * Math.cos(th) + t1[f] * s } }
+      const co = Math.cos(th), qx = q1.x, qy = q1.y, qz = q1.z, nx = n1.x, ny = n1.y, nz = n1.z, bx = b1.x, by = b1.y, bz = b1.z, tx = t1.x * s, ty = t1.y * s, tz = t1.z * s; for (let j = 0, k = i * SIDES * 3; j < SIDES; j++, k += 3) { const x = CX[j], y = SX[j], ox = nx * x + bx * y, oy = ny * x + by * y, oz = nz * x + bz * y; P[k] = qx + ox * rr; P[k + 1] = qy + oy * rr; P[k + 2] = qz + oz * rr; N[k] = ox * co + tx; N[k + 1] = oy * co + ty; N[k + 2] = oz * co + tz }
     } this.p.needsUpdate = this.n.needsUpdate = true;
   }
 }

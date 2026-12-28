@@ -23,7 +23,9 @@ const GAMES = [
   { id: 'baseball', own: true, kind: ['sport'], hue: '#ffd24a', title: 'Home Run', blurb: 'Swing hard and clear the fence.', how: 'Hold your phone like a bat and swing as the ball crosses the plate.', min: 1 },
   { id: 'archery', own: true, kind: ['sport'], hue: '#b18cff', title: 'Archery', blurb: 'Steady hands, windy targets.', how: 'Hold to pull the string back, tilt or drag to aim, then let go.', min: 1 },
   { id: 'boats', own: true, kind: ['party'], hue: '#4fe0d0', title: 'Boat Battle', blurb: 'Speedboats, big waves and hard bumps.', how: 'Tilt or slide to steer. Ram the other boats off course and stay afloat.', min: 1 },
-  { id: 'cooking', own: true, kind: ['team'], hue: '#ff9838', title: 'Cooking Rush', blurb: 'One kitchen, too many orders.', how: 'Work together. Chop, stir and serve the dishes before the orders run out of time.', min: 1 },
+  { id: 'splash', own: true, kind: ['party'], hue: '#ff5fa8', title: 'Ink Splash', blurb: 'Cover the page in your own colour.', how: 'Run to leave ink and paint over the others. Dash into people to splash them, and grab what falls from the sky.', min: 1 },
+  { id: 'blend', own: true, kind: ['party'], hue: '#a88bff', title: 'Blend In', blurb: 'Hide in the crowd and catch the others.', how: 'You all look like the computers. Walk with your thumb, take coins, and splat anyone who acts like a person.', min: 1 },
+  { id: 'cooking', own: true, kind: ['team', 'party'], hue: '#ff9838', title: 'Cooking Rush', blurb: 'Beat the orders in a busy kitchen.', how: 'Walk with your thumb. Next to something, your phone shows what to do: tap it, or swipe to chop, circle to stir and flick to flip.', min: 1 },
   { id: 'rhythm', own: true, kind: ['team'], hue: '#ff7ad1', title: 'Rhythm', blurb: 'Tap and shake in time with the band.', how: 'Watch your lane on the TV. Tap, hold and shake your phone right on the beat.', min: 1 },
 ];
 const POINTS = [10, 7, 5, 4, 3, 2, 1, 1];

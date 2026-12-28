@@ -78,3 +78,9 @@ button{font:700 1.4rem 'DM Sans',system-ui,sans-serif;border:0;cursor:pointer;co
 .finale .board{text-shadow:none;background:#0f3350f5}.behind .tags{opacity:0}
 @media (prefers-reduced-motion:reduce){.board tbody tr{animation:none}}
 .sheet.scores.finale:has(.boards[hidden]){justify-content:space-between;padding:1.4rem 3rem 2.4rem}.sheet.scores.finale:has(.boards[hidden]) h1{font-size:3.4rem}
+
+/* the host: marked in the crew, and the one the prompts speak to */
+.slot .host{position:absolute;left:-.1rem;top:-.35rem;display:flex;align-items:center;gap:.25rem;background:var(--gold);color:var(--dark);border-radius:1rem;padding:.18rem .5rem;font:700 .85rem/1 'DM Sans',sans-serif;box-shadow:0 .12rem 0 var(--deep)}.slot .host svg{width:.95rem;height:.8rem}
+.crew .wait{text-align:center;line-height:1.15;padding:.35rem 0 .2rem;white-space:nowrap}.crew .wait small{display:block;font-size:1.05rem;color:#0c2c45;text-shadow:none;margin-top:.2rem}
+.foot .chooser{flex-basis:100%;text-align:center;font-weight:700;font-size:1.5rem;color:var(--ink);text-shadow:0 .12rem 0 var(--deep),0 0 .5rem #12405f99}.foot:has(.chooser){justify-content:center;gap:.7rem 1rem}.foot:has(.chooser:not([hidden])) button{font-size:1.1rem;padding:.55rem 1.1rem;background:#e6f5ff}
+.low{width:70.3rem;margin-left:-33rem;grid-template-columns:20rem 25.5rem 18rem}.crew .more{gap:.5rem}.crew .more button{font-size:1.05rem;padding:.8rem .72rem}

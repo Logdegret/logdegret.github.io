@@ -221,7 +221,7 @@ export async function start(ctx) {
     input(p, d) {
       if (state === 'vote' || state === 'build') { if (d.k === 'pick' && state === 'vote' && [0, 1, 2].includes(d.i)) { votes.set(p, d.i); askPad(p); snd.click(); vote.s.forEach((s, i) => s.q.innerHTML = players.filter(q => votes.get(q) === i).map(q => inky(q.color)).join('')) } return }
       const c = of.get(p); if (!c || c.auto && !auto || state === 'done' || state === 'closed') return; c.last = performance.now();
-      if (d.k === 's') { const q = num(d.q, 0, 1e9); if (q < (c.seq || 0) && c.seq - q < 5000) return; c.seq = q; c.sx = num(d.x, -1, 1); c.sy = num(d.y, -1, 1) } else if (d.k === 'f') { c.fx = num(d.x, -1, 1); c.fy = num(d.y, -1, 1) }
+      if (d.k === 's') { const q = num(d.q, 0, 1e15); if (q < (c.seq || 0) && c.seq - q < 5000) return; c.seq = q; c.sx = num(d.x, -1, 1); c.sy = num(d.y, -1, 1) } else if (d.k === 'f') { c.fx = num(d.x, -1, 1); c.fy = num(d.y, -1, 1) }
       else if (state !== 'cook') return; else if (d.k === 'act') { const id = String(d.id || '').slice(0, 80); if (c.now?.a === 'no' && c.now.id === id) padSet(p, { note: c.now.l }); sim.act(c, id) }
       else if (d.k === 'g') { if (d.a === 'spray') { if (num(d.v, 0, 9)) sim.move(c, 'spray', 1); else c.spray = -9; return } if (!['chop', 'stir', 'flip', 'scrub'].includes(d.a)) return; const v = num(d.v, 0, 999), g = num(d.g, 0, 1e9); if (c.gs !== g) { c.gs = g; c.gv = 0 } const n = v - c.gv; if (n <= 0) return; c.gv = v; const t = sim.clock; c.rate = Math.max(0, (c.rate || 0) - (t - (c.rt || 0)) * 9) + n; c.rt = t; if (c.rate > 7) return; sim.move(c, d.a, Math.min(n, 1.5)) }
     },

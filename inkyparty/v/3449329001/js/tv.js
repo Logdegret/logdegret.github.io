@@ -13,12 +13,17 @@ const GAMES = [
   { id: 'draw', kind: ['party'], hue: '#7ed957', title: 'Guess the Drawing', blurb: 'One draws, everyone else guesses.', how: 'On your turn, pick a word and draw it on your phone. Everyone else types guesses, and fast ones score more.', min: 2 },
   { id: 'race', kind: ['sport'], hue: '#ff5a3c', title: 'Racing', blurb: 'Three laps, each with your own view.', how: 'Tilt or slide to steer. Hold Gas to go and Brake for the tight corners.', min: 1 },
   { id: 'tennis', kind: ['sport'], hue: '#d7ee4a', title: 'Tennis', blurb: 'Swing your phone like a racket.', how: 'Your player runs by themselves. Swing your phone when the ball reaches you.', min: 1 },
+  { id: 'pingpong', own: true, kind: ['sport'], hue: '#ff6f91', title: 'Ping Pong', blurb: 'Fast rallies on a tiny table.', how: 'Swing your phone like a bat when the ball reaches you. Swing left or right to aim.', min: 1 },
   { id: 'gauntlet', kind: ['party'], hue: '#ffb52e', title: 'The Gauntlet', blurb: 'Quick rounds of nerve and mischief.', how: 'Each round has its own rules and its own controls. Watch the TV, then look at your phone.', min: 1 },
   { id: 'bowling', own: true, kind: ['sport'], hue: '#ff7a6b', title: 'Bowling', blurb: 'Swing your phone to roll the ball.', how: 'Line up, then swing your phone like a bowling ball. Twist your wrist to curve it.', min: 1 },
   { id: 'golf', own: true, kind: ['sport'], hue: '#6fe07a', title: 'Mini Golf', blurb: 'Putt your way round a garden course.', how: 'Turn to aim, then swing gently to putt. Fewest strokes wins.', min: 1 },
   { id: 'fishing', own: true, kind: ['sport'], hue: '#5cc8ff', title: 'Fishing', blurb: 'Cast, feel the bite and reel it in.', how: 'Flick your phone to cast. When it buzzes, pull up fast, then reel it in.', min: 1 },
+  { id: 'boxing', own: true, kind: ['sport'], hue: '#ff4f6d', title: 'Boxing', blurb: 'Big gloves, wobbly Inkys.', how: 'Punch with your phone. Hold Block to guard, and hit back when they miss.', min: 1 },
+  { id: 'brawl', own: true, kind: ['party'], hue: '#5aa9ff', title: 'Sky Brawl', blurb: 'Knock everyone off a floating island.', how: 'Move, jump and hit. Hold Hit for a big punch. The more damage you have, the further you fly.', min: 1 },
+  { id: 'baseball', own: true, kind: ['sport'], hue: '#ffd24a', title: 'Home Run', blurb: 'Swing hard and clear the fence.', how: 'Hold your phone like a bat and swing as the ball crosses the plate.', min: 1 },
+  { id: 'archery', own: true, kind: ['sport'], hue: '#b18cff', title: 'Archery', blurb: 'Steady hands, windy targets.', how: 'Hold to pull the string back, tilt or drag to aim, then let go.', min: 1 },
   { id: 'boats', own: true, kind: ['party'], hue: '#4fe0d0', title: 'Boat Battle', blurb: 'Speedboats, big waves and hard bumps.', how: 'Tilt or slide to steer. Ram the other boats off course and stay afloat.', min: 1 },
-  { id: 'cooking', own: true, kind: ['team'], hue: '#ff9838', title: 'Cooking Rush', blurb: 'One kitchen, too many orders.', how: 'Work together. Chop, stir and serve the dishes before the orders run out of time.', min: 1 },
+  { id: 'cooking', own: true, kind: ['team', 'party'], hue: '#ff9838', title: 'Cooking Rush', blurb: 'Beat the orders in a busy kitchen.', how: 'Walk with your thumb. Next to something, your phone shows what to do: tap it, or swipe to chop, circle to stir and flick to flip.', min: 1 },
   { id: 'rhythm', own: true, kind: ['team'], hue: '#ff7ad1', title: 'Rhythm', blurb: 'Tap and shake in time with the band.', how: 'Watch your lane on the TV. Tap, hold and shake your phone right on the beat.', min: 1 },
 ];
 const POINTS = [10, 7, 5, 4, 3, 2, 1, 1];

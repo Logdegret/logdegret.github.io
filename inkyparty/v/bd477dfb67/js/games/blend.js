@@ -1,6 +1,7 @@
 // Blend In: every player is one of the identical Inkys strolling round a square. Collect coins without standing out, and splat the
 // other players when you spot them. Players and computers walk with the same legs (step), so only their choices give them away.
-// The TV never shows who took a coin: coins are counted at the end of a round. Splats and mistakes are public.
+// The TV never shows who took a coin: coins are counted at the end of a round, and being caught costs half of those you carry.
+// Splats and mistakes are public.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { THREE, V, clamp, lerp, rnd, world, sun, surface, mesh, outline, trees, instanced, Athlete } from '../kit.js';
@@ -56,7 +57,7 @@ export async function start(ctx) {
   // striped canopies: the ice cream stall and the balloon stall
   const stripes = (a, b) => { const t = canvas(256, 32, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * w / 8, 0, w / 8, h) } }); junk.push(t); return M(0xffffff, { map: t }) };
   const stall = (x, z, a, base) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); add(box(3.2, 1.15, 1.3), M(base), 0, .58, 0, .016, g); add(box(3.5, .16, 1.6, .07), stone, 0, 1.2, 0, .014, g); for (const s of [-1.5, 1.5]) add(new THREE.CylinderGeometry(.06, .06, 1.7, 10), stone, s, 2, -.4, .01, g); add(new THREE.CylinderGeometry(1.25, 1.25, 3.7, 28, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, .55, 1).rotateX(.2), stripes(a, '#ffffff'), 0, 2.75, 0, .016, g); return g };
-  { const g = stall(-7.8, -7.6, '#ff6bb0', 0xffa6cf); const cone = add(new THREE.ConeGeometry(.42, 1.2, 24).rotateX(Math.PI), M(0xe3a04e), 0, 4.1, .2, .014, g); void cone; [[0, 4.9, 0xfff3d6], [-.3, 4.85, 0xff8fc0], [.3, 4.85, 0x8fe0c0]].forEach(([x, y, c]) => add(new THREE.SphereGeometry(.4, 24, 18), M(c), x, y, .2, .014, g)); for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(.2, 16, 12), M([0xff8fc0, 0x8fe0c0, 0xfff3d6, 0xb07a4a][i]), -1 + i * .66, 1.42, .3, .01, g) }
+  { const g = stall(-7.8, -7.6, '#ff6bb0', 0xffa6cf); add(new THREE.ConeGeometry(.42, 1.2, 24).rotateX(Math.PI), M(0xe3a04e), 0, 4.1, .2, .014, g); [[0, 4.9, 0xfff3d6], [-.3, 4.85, 0xff8fc0], [.3, 4.85, 0x8fe0c0]].forEach(([x, y, c]) => add(new THREE.SphereGeometry(.4, 24, 18), M(c), x, y, .2, .014, g)); for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(.2, 16, 12), M([0xff8fc0, 0x8fe0c0, 0xfff3d6, 0xb07a4a][i]), -1 + i * .66, 1.42, .3, .01, g) }
   const floats = []; { const g = stall(7.8, -7.6, '#2b9fff', 0x8fd0ff); [0xff4f5e, 0xffc21a, 0x2fb84f, 0x2b7dff, 0xff7f24, 0xff6bb0].forEach((c, i) => { const o = add(new THREE.SphereGeometry(.42, 24, 18).scale(1, 1.18, 1), M(c, { roughness: .25 }), -1.4 + i * .56, 4.05 + (i % 2) * .6, .3, .014, g); floats.push(o); g.add(mesh(new THREE.CylinderGeometry(.015, .015, 2.4, 5), M(0xffffff), -1.4 + i * .56, 2.4, .3, false)) }) }
   // a row of bright houses behind, hedges and trees round the rest
   const face = c => { const t = canvas(256, 256, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); for (const y of [34, 140]) for (const x of [34, 150]) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, y, 72, 78, 12); g.fill(); g.fillStyle = '#74c8ee'; g.beginPath(); g.roundRect(x + 9, y + 9, 54, 60, 6); g.fill(); g.fillStyle = '#fff'; g.fillRect(x + 32, y + 9, 8, 60) } }); junk.push(t); return M(0xffffff, { map: t }) };
@@ -70,7 +71,7 @@ export async function start(ctx) {
   const looks = shapes.map(([f, k]) => { const a = instanced(f, skin, N), b = new THREE.InstancedMesh(k, line, N); a.castShadow = a.receiveShadow = true; for (const o of [a, b]) { o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; scene.add(o) } return { a, b, n: 0 } }), dummy = new THREE.Object3D();
   function drawCrowd() {
     for (const l of looks) l.n = 0;
-    for (const a of crowd) { if (a.gone || a.show) continue; const blink = (now + a.off) % 3.7 < .13, l = looks[a.v > .5 ? Math.floor((a.phase % TAU + TAU) % TAU / TAU * STEPS) % STEPS : STEPS + (blink ? 1 : 0)], y = a.flat ? lerp(1, .18, Math.min(1, a.flat * 5)) : 1 + Math.sin(now * 2.3 + a.off) * .012, w = SIZE * a.size; dummy.position.set(a.x, 0, a.z); dummy.rotation.y = a.h; dummy.scale.set(w / Math.sqrt(y), w * y, w / Math.sqrt(y)); dummy.updateMatrix(); l.a.setMatrixAt(l.n, dummy.matrix); l.b.setMatrixAt(l.n++, dummy.matrix) }
+    for (const a of crowd) { if (a.gone || a.show) continue; const blink = (now + a.off) % 3.7 < .13, l = looks[a.v > .5 ? Math.floor((a.phase % TAU + TAU) % TAU / TAU * STEPS) % STEPS : STEPS + (blink ? 1 : 0)], y = a.flat ? lerp(1, .18, Math.min(1, a.flat * 5)) : 1 + Math.sin(now * 2.3 + a.off) * .012, w = SIZE * a.size, fat = Math.min(1.35, 1 / Math.sqrt(y)); dummy.position.set(a.x, 0, a.z); dummy.rotation.y = a.h; dummy.scale.set(w * fat, w * y, w * fat); dummy.updateMatrix(); l.a.setMatrixAt(l.n, dummy.matrix); l.b.setMatrixAt(l.n++, dummy.matrix) }
     for (const { a, b, n } of looks) { a.count = b.count = n; a.visible = b.visible = n > 0; a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true }
   }
 
@@ -91,12 +92,12 @@ export async function start(ctx) {
   // ---------- who plays: fewer than three people get computer rivals that hide in the crowd too ----------
   const field = players.map(p => ({ p, id: p.id, name: p.name, color: p.color })), RIVAL = [['Rosa', '#3b4048'], ['Finn', '#8a5a34']]; while (field.length < 3) { const [name, color] = RIVAL[field.length - players.length]; field.push({ p: null, id: 'bot' + field.length, name, color }) }
   await Promise.all(field.map(async f => { Object.assign(f, { me: null, score: 0, coins: 0, bag: 0, splats: 0, wrong: 0, caught: 0, safe: true, wait: 0, cool: 0, mapT: 0, x: 0, y: 0, q: 0, at: 0, dir: null, sus: 0, lastCoin: -9, prey: null, think: rnd(3, 8), sent: '' }); f.man = await Athlete.make('m', f.color); f.man.root.scale.setScalar(SIZE); f.man.root.visible = false; scene.add(f.man.root) })); if (dead) return;
-  const of = p => field.find(f => f.p === p), crowd = Array.from({ length: N }, () => { const [x, z] = spot(); return { x, z, h: rnd(TAU), v: 0, phase: rnd(TAU), off: rnd(9), size: 1, who: null, show: null, showT: 0, flat: 0, gone: 0, stun: 0, tx: x, tz: z, wait: rnd(2), goal: null, stuck: 0, react: rnd(.12, .6) } });
+  const of = p => field.find(f => f.p === p), crowd = Array.from({ length: N }, () => { const [x, z] = spot(); return { x, z: Math.min(z, 2.2), h: rnd(TAU), v: 0, phase: rnd(TAU), off: rnd(9), size: 1, who: null, show: null, showT: 0, flat: 0, gone: 0, stun: 0, tx: x, tz: z, wait: rnd(2), goal: null, stuck: 0, react: rnd(.12, .6) } });
 
   // ---------- HUD ----------
   const css = el('style'); css.textContent = `.blend-row{position:absolute;left:1.4rem;right:1.4rem;bottom:1.1rem;display:flex;justify-content:center;gap:.7rem}.blend-s{display:flex;align-items:center;gap:.6rem;background:#0f3350d9;border-radius:.8rem;padding:.45rem .95rem;font-weight:700;min-width:0;box-shadow:inset 0 -.28rem 0 var(--c)}.blend-s span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.blend-s b{font-weight:900;font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
     .blend-tag{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#12344f;border:.28rem solid var(--c);border-radius:.8rem;padding:.12rem .8rem;font-weight:900;font-size:1.5rem;white-space:nowrap;text-align:center}.blend-tag small{display:block;font-size:1.1rem;font-weight:700;line-height:1.1}.blend-pop{position:absolute;font-weight:900;font-size:2.4rem;color:#fff;text-shadow:0 .12rem .4rem #000d,0 0 .2rem #000;white-space:nowrap;animation:blend-pop 1.6s ease-out forwards}@keyframes blend-pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}15%{transform:translate(-50%,-80%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-230%);opacity:0}}
-    .blend-note{position:absolute;left:0;right:0;top:12%;text-align:center;pointer-events:none}.blend-note div{display:inline-block;background:#0f3350e6;border-radius:1.4rem;padding:.7rem 2.2rem 1rem;font-weight:900;font-size:4rem;line-height:1.05}.blend-note small{display:block;font-size:1.8rem;font-weight:700;margin-top:.4rem}.blend-note.cold div{background:#1c86d8}.blend-note.go div{background:#d8437f}`;
+    .blend-note{position:absolute;left:0;right:0;bottom:5.4rem;text-align:center;pointer-events:none}.blend-note div{display:inline-block;background:#0f3350e6;border-radius:1.2rem;padding:.3rem 1.8rem .5rem;font-weight:900;font-size:3rem;line-height:1.1}.blend-note small{font-size:1.7rem;font-weight:700;margin-left:1.2rem;vertical-align:.3rem}.blend-note.cold div{background:#1c86d8}.blend-note.go div{background:#d8437f}`;
   const tags = el('div', 'tags'), head = el('div', 'hud top'), title = el('div', 'pill'), clock = el('div', 'pill'), note = el('div', 'blend-note'), row = el('div', 'blend-row'); clock.style.cssText = 'min-width:4.6rem;text-align:center;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;padding:.25rem 1rem'; head.append(title, clock);
   for (const f of field) { const s = el('div', 'blend-s'); s.style.setProperty('--c', f.color); s.append(el('span', '', f.name), f.num = el('b', '', '0')); row.append(s); f.tag = el('div', 'blend-tag'); f.tag.style.setProperty('--c', f.color); f.tag.hidden = true; tags.append(f.tag) } if (field.length > 6) row.style.fontSize = '1.15rem'; ui.append(css, tags, head, note, row);
   let noteT = 0; const say = (t, sub, secs = 3, cls = '') => { note.className = 'blend-note ' + cls; note.replaceChildren(); noteT = secs; if (!t) return; const d = el('div', '', t); if (sub) d.append(el('small', '', sub)); note.append(d) };
@@ -104,7 +105,7 @@ export async function start(ctx) {
   const tally = () => { for (const f of field) f.num.textContent = f.score };
 
   // ---------- the rules ----------
-  const LEN = ctx.test ? 14 : 60; let now = 0, phase = 'intro', left = ctx.test ? 1.5 : 6, round = 0, event = null, nextEvent = 0, coinT = 0, sec = -1; const shots = [];
+  const LEN = ctx.test ? 14 : 60; let now = 0, phase = 'intro', left = ctx.test ? 1.5 : 6, round = 0, event = null, nextEvent = 0, coinT = 0, sec = -1, cold = false; const shots = [];
   const settle = a => { a.show = null; a.showT = 0; a.stun = 0 }, unmask = (f, a, t, mood, text) => { a.show = f; a.showT = t; f.mood = mood; f.tag.replaceChildren(f.name); if (text) f.tag.append(el('small', '', text)) };
   // a player slips into somebody in the crowd, away from where they were
   function hide(f, from) { if (f.p && !f.p.on) { f.wait = 0; return } const free = shuffle(crowd.filter(a => !a.who && !a.gone && !a.flat && !a.show)); const a = (from && free.find(a => Math.hypot(a.x - from.x, a.z - from.z) > 7)) || free[0]; if (!a) { f.wait = 1; return } a.who = f; f.me = a; f.wait = 0; f.dir = null; f.sus = 0; f.prey = null; f.mapT = 5; f.x = f.y = 0 }
@@ -117,7 +118,7 @@ export async function start(ctx) {
     phase = 'reveal'; left = ctx.test ? 1.5 : 7; event = null; clock.textContent = '0'; for (const s of shots.splice(0)) scene.remove(s.o); snd.go(); for (const c of coins) { c.on = false; c.g.visible = false }
     for (const f of field) {
       const safe = f.safe && (f.me || f.wait > 0), n = f.bag, extra = n + (safe ? POINTS.safe : 0); f.score = Math.max(0, f.score + extra); f.coins += n; f.bag = 0; if (!f.me) { const a = crowd.find(a => !a.who && !a.gone && !a.flat && !a.show); if (a && (!f.p || f.p.on)) { a.who = f; f.me = a } } f.wait = 0;
-      if (f.me) { puff(f.me.x, f.me.z, f.color); unmask(f, f.me, 99, 'glad', `${n} ${n === 1 ? 'coin' : 'coins'}${safe ? `, never caught +${POINTS.safe}` : ''}`) } if (f.p) ctx.buzz(f.p, 120);
+      if (f.me) { puff(f.me.x, f.me.z, f.color); unmask(f, f.me, 99, 'glad', `${n} ${n === 1 ? 'coin' : 'coins'}${safe ? `, +${POINTS.safe} safe` : ''}`) } if (f.p) ctx.buzz(f.p, 120);
     } tally(); say(round === ROUNDS ? 'Time’s up!' : 'There they are!', '', 4, 'go'); pads();
   }
   function done() {
@@ -134,7 +135,7 @@ export async function start(ctx) {
   function step(a, wx, wz, dt) {
     const l = Math.hypot(wx, wz), go = l > .01 && !a.stun && !a.flat; if (go) { a.h += clamp(turn(a.h, Math.atan2(wx, wz)), -8 * dt, 8 * dt) } a.v = go ? Math.min(SPEED, a.v + dt * 12) : Math.max(0, a.v - dt * 14); const ox = a.x, oz = a.z;
     if (a.v > .02) { a.x += Math.sin(a.h) * a.v * dt; a.z += Math.cos(a.h) * a.v * dt; a.phase += dt * 6.6 * a.v / SPEED } else a.phase = 0;
-    for (const [bx, bz, r] of BLOCKS) { const dx = a.x - bx, dz = a.z - bz, d = Math.hypot(dx, dz) || 1, m = r + BODY; if (d < m) { a.x = bx + dx / d * m; a.z = bz + dz / d * m } } a.x = clamp(a.x, -HX - .6, HX + .6); a.z = clamp(a.z, -HZ, HZ + .5); a.moved = Math.hypot(a.x - ox, a.z - oz) / Math.max(dt, .001);
+    for (const [bx, bz, r] of BLOCKS) { const dx = a.x - bx, dz = a.z - bz, d = Math.hypot(dx, dz) || 1, m = r + BODY; if (d < m) { a.x = bx + dx / d * m; a.z = bz + dz / d * m } } a.x = clamp(a.x, -HX - .6, HX + .6); a.z = clamp(a.z, -HZ, phase === 'intro' ? 2.2 : HZ + .5); a.moved = Math.hypot(a.x - ox, a.z - oz) / Math.max(dt, .001);
   }
   function apart(dt) { for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = crowd[i], b = crowd[j]; if (a.gone || b.gone) continue; const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d >= BODY * 2 || d < .001) continue; const k = (BODY * 2 - d) * Math.min(1, dt * 7) / 2 / d; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k } }
   // ---------- what the computers do: stroll, stop, turn round, and pick up coins now and then. greedy: a rival in hiding ----------
@@ -153,7 +154,7 @@ export async function start(ctx) {
   // a rival looks for people who don't act like the crowd
   function hunt(f, dt) {
     const a = f.me; f.think -= dt; if (f.prey) { const b = f.prey.a; if (b.gone || b.flat || b.show || (f.prey.t -= dt) < 0) f.prey = null; else { const d = Math.hypot(b.x - a.x, b.z - a.z); if (d < REACH * .8 && Math.abs(turn(a.h, Math.atan2(b.x - a.x, b.z - a.z))) < .6) { f.prey = null; throwInk(f, b) } else step(a, b.x - a.x, b.z - a.z, dt); return true } }
-    if (f.think > 0 || f.cool > 0 || event?.kind === 'freeze') return false; f.think = rnd(.8, 1.6); const s = field.filter(o => o !== f && o.me && !o.me.show && o.sus > 1).sort((x, y) => y.sus - x.sus)[0]; if (s) f.prey = { a: s.me, t: 7 }; else if (Math.random() < .02) { const b = pick(crowd.filter(b => b !== a && !b.gone && !b.show)); if (b) f.prey = { a: b, t: 5 } } return false;
+    if (f.think > 0 || f.cool > 0 || event?.kind === 'freeze') return false; f.think = rnd(.8, 1.6); const s = field.filter(o => o !== f && o.me && !o.me.show && o.sus > 1.35).sort((x, y) => y.sus - x.sus)[0]; if (s) f.prey = { a: s.me, t: 7 }; else if (Math.random() < .02) { const b = pick(crowd.filter(b => b !== a && !b.gone && !b.show)); if (b) f.prey = { a: b, t: 5 } } return false;
   }
 
   // ---------- splatting ----------
@@ -165,18 +166,21 @@ export async function start(ctx) {
   }
   function land(s) {
     const { f, b } = s; scene.remove(s.o); s.o.material.dispose(); if (phase !== 'play' || b.gone || b.flat || b.show) return; burst(b.x, 1.2, b.z, f.color, 34, 5, .2); stain(b.x, b.z, f.color); snd.splash(); const v = b.who;
-    if (v && v !== f) { f.splats++; f.score += POINTS.splat; v.caught++; v.safe = false; unmask(v, b, 2.6, 'sad', `Caught by ${f.name}`); b.out = true; v.me = null; v.wait = v.p?.kid ? 2.2 : 3.2; v.from = { x: b.x, z: b.z }; pop(b.x, b.z, `+${POINTS.splat} ${f.name}`, '#ffe066'); snd.good(); snd.clap(.6); if (v.p) ctx.buzz(v.p, 350); if (f.p) { ctx.buzz(f.p, 80); padSet(f.p, { note: `You got ${v.name}! +${POINTS.splat}` }) } }
+    if (v && v !== f) { f.splats++; f.score += POINTS.splat; v.caught++; v.safe = false; const lost = Math.ceil(v.bag * (v.p?.kid ? .25 : .5)); v.bag -= lost; unmask(v, b, 2.6, 'sad', `Caught by ${f.name}`); b.out = true; v.me = null; v.wait = v.p?.kid ? 2.2 : 3.2; v.from = { x: b.x, z: b.z }; pop(b.x + (b.x > 6 ? -2.8 : 2.8), b.z, `+${POINTS.splat} ${f.name}`, '#ffe066'); snd.good(); snd.clap(.6); if (v.p) { ctx.buzz(v.p, 350); if (lost) padSet(v.p, { note: `Caught! You lost ${lost} ${lost === 1 ? 'coin' : 'coins'}` }) } if (f.p) { ctx.buzz(f.p, 80); padSet(f.p, { note: `You got ${v.name}! +${POINTS.splat}` }) } }
     else { b.flat = .001; f.wrong++; const cost = f.p?.kid ? 0 : Math.min(f.score, POINTS.wrong); f.score -= cost; snd.bad(); const a = f.me; if (a) { puff(a.x, a.z, f.color); a.stun = f.p?.kid ? 1.4 : 2.6; unmask(f, a, a.stun, 'oops', 'Wrong one!'); if (cost) pop(a.x, a.z, `−${cost}`, '#ff9a8f') } if (f.p) ctx.buzz(f.p, 220) } tally(); pads();
   }
 
   // ---------- players shown in their own colour ----------
   function drawMen(dt) {
+    const shown = [];
     for (const f of field) { const a = phase === 'intro' ? null : crowd.find(a => a.show === f), r = f.man.root, line = phase === 'intro'; r.visible = !!a || line; f.tag.hidden = !r.visible; if (!r.visible) continue;
-      const i = field.indexOf(f), x = line ? (i - (field.length - 1) / 2) * Math.min(2.6, 20 / field.length) : a.x, z = line ? 5.6 : a.z, t = now * 6 + i, mood = line ? 'glad' : f.mood; r.position.set(x, 0, z); r.rotation.y = line ? 0 : r.rotation.y + turn(r.rotation.y, 0) * Math.min(1, dt * 6);
+      const i = field.indexOf(f), x = line ? (i - (field.length - 1) / 2) * Math.min(2.6, 20 / field.length) : a.x, z = line ? 4.7 : a.z, t = now * 6 + i, mood = line ? 'glad' : f.mood; r.position.set(x, 0, z); r.rotation.y = line ? 0 : r.rotation.y + turn(r.rotation.y, 0) * Math.min(1, dt * 6);
       if (mood === 'glad') { const j = Math.max(0, Math.sin(t)) * .35; r.position.y = j; f.man.pose({ drop: j ? 0 : .1, lean: 0, side: Math.sin(t / 2) * .1, feet: [{ x: .15, y: 0, z: .05 }, { x: -.15, y: 0, z: .05 }], hands: [V(.55, 1.75 + Math.sin(t) * .12, .1), V(-.55, 1.75 + Math.sin(t + 1) * .12, .1)] }) }
       else if (mood === 'sad') f.man.pose({ drop: .42, lean: .3, nod: .5, side: Math.sin(now * 9) * .07, feet: [{ x: .2, y: 0, z: .2 }, { x: -.2, y: 0, z: .2 }], hands: [V(.32, .5, .35), V(-.32, .5, .35)] });
       else f.man.pose({ drop: .1, lean: -.1, side: Math.sin(now * 14) * .06, head: Math.sin(now * 5) * .4, feet: [{ x: .13, y: 0, z: 0 }, { x: -.13, y: 0, z: 0 }], hands: [V(.3, 1.35, .42), V(-.3, 1.35, .42)] });
-      if (line && f.tag.textContent !== f.name) f.tag.textContent = f.name; place(f.tag, x, 2.75 + r.position.y, z) }
+      if (line && f.tag.textContent !== f.name) f.tag.textContent = f.name; place(f.tag, x, line ? 2.75 : 3, z); shown.push(f) }
+    // labels that would cover each other move up, the lowest one stays
+    const up = shown.map(f => ({ f, x: parseFloat(f.tag.style.left) / 100 * innerWidth, y: parseFloat(f.tag.style.top) / 100 * innerHeight, w: f.tag.offsetWidth, h: f.tag.offsetHeight })).sort((a, b) => b.y - a.y); up.forEach((t, i) => { for (let n = 0; n < 8; n++) { const o = up.slice(0, i).find(o => Math.abs(o.x - t.x) < (o.w + t.w) / 2 + 4 && Math.abs(o.y - t.y) < (o.h + t.h) / 2 + 4); if (!o) break; t.y = o.y - (o.h + t.h) / 2 - 5 } t.f.tag.style.top = Math.max(t.h + 6, t.y) + 'px' });
   }
 
   const LOOK = V(0, 0, -.5), aim = () => { const k = Math.max(1, 1.74 / camera.aspect); camera.position.set(0, 20.5 * k, 19.5 * k); camera.lookAt(LOOK) }; aim();
@@ -184,11 +188,11 @@ export async function start(ctx) {
 
   function frame(dt) {
     if (dead) return; now += dt; W.pace(dt); aim(); if (noteT > 0 && (noteT -= dt) <= 0) note.replaceChildren(); if (phase !== 'over') left -= dt;
-    if (phase === 'intro' && left <= 0) { field.forEach((f, i) => puff((i - (field.length - 1) / 2) * Math.min(2.6, 20 / field.length), 5.6, f.color)); newRound() } else if (phase === 'find' && left <= 0) { phase = 'play'; left = LEN; nextEvent = ctx.test ? 3 : rnd(8, 11); say('Go!', '', 1.2, 'go'); snd.go(); pads() } else if (phase === 'play') {
+    if (phase === 'intro' && left <= 0) { field.forEach((f, i) => puff((i - (field.length - 1) / 2) * Math.min(2.6, 20 / field.length), 4.7, f.color)); newRound() } else if (phase === 'find' && left <= 0) { phase = 'play'; left = LEN; nextEvent = ctx.test ? 3 : rnd(8, 11); say('Go!', '', 1.2, 'go'); snd.go(); pads() } else if (phase === 'play') {
       const s = Math.ceil(Math.max(0, left)); if (s !== sec) { sec = s; clock.textContent = s; if (s <= 5 && s) snd.tick() } if (round === ROUNDS && left < 20 && left + dt >= 20) ctx.hurry(); if (left <= 0) finish();
       // the bell stops the crowd; a call sends it somewhere
       if (event) { event.t += dt; if (event.t > event.len) { if (event.kind === 'freeze') for (const a of crowd) if (a.wait <= 0) a.wait = rnd(.02, .7); event = null; nextEvent = rnd(9, 13); pads() } }
-      else if (phase === 'play' && (nextEvent -= dt) <= 0 && left > 5) { const freeze = !(ctx.lastFreeze = !ctx.lastFreeze); if (!freeze) { const bots = field.filter(f => !f.p && f.me); event = { kind: 'freeze', t: 0, len: 3.6, slip: bots.length && Math.random() < .6 ? pick(bots) : null }; say('Freeze!', 'Computers stop. Do you?', 3.6, 'cold'); tone(1568, .5, .2, 'triangle'); tone(1568, .5, .2, 'triangle', .22); for (const a of crowd) a.react = rnd(.15, .7) } else { event = { kind: 'gather', t: 0, len: 7, place: pick(PLACES) }; say(`Everybody to ${event.place.name}!`, '', 3.2, 'go'); tone(784, .2, .2, 'triangle'); tone(1047, .4, .2, 'triangle', .16); for (const a of crowd) a.react = rnd(.15, .9) } pads() }
+      else if (phase === 'play' && (nextEvent -= dt) <= 0 && left > 5) { cold = !cold; if (cold) { const bots = field.filter(f => !f.p && f.me); event = { kind: 'freeze', t: 0, len: 3.6, slip: bots.length && Math.random() < .6 ? pick(bots) : null }; say('Freeze!', 'Computers stop. Do you?', 3.6, 'cold'); tone(1568, .5, .2, 'triangle'); tone(1568, .5, .2, 'triangle', .22); for (const a of crowd) a.react = rnd(.15, .7) } else { event = { kind: 'gather', t: 0, len: 7, place: pick(PLACES) }; say(`Everybody to ${event.place.name}!`, '', 3.2, 'go'); tone(784, .2, .2, 'triangle'); tone(1047, .4, .2, 'triangle', .16); for (const a of crowd) a.react = rnd(.15, .9) } pads() }
       if (phase === 'play' && (coinT -= dt) <= 0) { coinT = .7; if (coins.filter(c => c.on).length < COINS + Math.floor(field.length / 3)) coin() }
     } else if (phase === 'reveal' && left <= 0) round < (ctx.test ? 2 : ROUNDS) ? newRound() : done();
 
@@ -204,15 +208,15 @@ export async function start(ctx) {
       const held = Math.hypot(f.x, f.y) > .3 && performance.now() - f.at < 1300; if (!held) { f.dir = null; step(a, 0, 0, dt) } else { const h = Math.atan2(f.x, -f.y); if (f.dir == null || Math.abs(turn(f.dir, h)) > .2) { if (f.dir != null && Math.abs(turn(f.dir, h)) > 1) f.sus += .22; f.dir = h } step(a, Math.sin(f.dir), Math.cos(f.dir), dt); if (event?.kind === 'freeze' && event.t > .9) f.sus += dt * 1.6 }
     }
     apart(dt);
-    for (const c of coins) { if (!c.on) continue; c.t += dt; c.g.position.set(c.x, .85 + Math.sin(now * 3 + c.x) * .1, c.z); c.g.rotation.y = now * 2.4 + c.z; c.g.scale.setScalar(Math.min(1, c.t * 4) * 1.1); if (phase !== 'play' || c.t < .3) continue; const a = crowd.find(a => !a.gone && !a.flat && !a.show && Math.hypot(a.x - c.x, a.z - c.z) < .85); if (!a) continue; c.on = false; c.g.visible = false; burst(c.x, 1, c.z, '#ffd84a', 9, 2.6, .1); snd.clink(.35); const f = a.who; if (f) { f.bag++; if (now - f.lastCoin < 3) f.sus += .3; f.lastCoin = now; pads() } }
+    for (const c of coins) { if (!c.on) continue; c.t += dt; c.g.position.set(c.x, .85 + Math.sin(now * 3 + c.x) * .1, c.z); c.g.rotation.y = now * 2.4 + c.z; c.g.scale.setScalar(Math.min(1, c.t * 4) * 1.1); if (phase !== 'play' || c.t < .3) continue; const a = crowd.find(a => !a.gone && !a.flat && !a.show && Math.hypot(a.x - c.x, a.z - c.z) < .85); if (!a) continue; c.on = false; c.g.visible = false; burst(c.x, 1, c.z, '#ffd84a', 9, 2.6, .1); snd.clink(.35); const f = a.who; if (f) { f.bag++; if (now - f.lastCoin < 3) f.sus += .25; f.lastCoin = now; pads() } }
     for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.t += dt * 3.2; const u = Math.min(1, s.t); s.o.position.set(lerp(s.x, s.b.x, u), 1.3 + Math.sin(u * Math.PI) * 1.1, lerp(s.z, s.b.z, u)); if (Math.random() < .6) bit(s.o.position.x, s.o.position.y, s.o.position.z, 0, 0, 0, .13, .4, s.f.color, 6); if (u >= 1) { shots.splice(i, 1); land(s) } }
     if ((padT -= dt) <= 0) { padT = .25; pads() } if (Math.random() < dt * 40) { const a = rnd(TAU); bit(fx, 2.35, fz, Math.cos(a) * 1.1, rnd(2.4, 3.4), Math.sin(a) * 1.1, .09, .85, '#d8f6ff', 9) } floats.forEach((o, i) => o.rotation.z = Math.sin(now * 1.3 + i) * .09);
     for (let i = pops.length - 1; i >= 0; i--) if ((pops[i].t -= dt) <= 0) { pops[i].e.remove(); pops.splice(i, 1) } moveBits(dt); drawMen(dt); drawCrowd(); W.render();
   }
   return {
-    scene, crowd, field, coins, frame, get phase() { return phase }, get event() { return event }, get left() { return left }, set left(v) { left = v }, set nextEvent(v) { nextEvent = v },
+    scene, crowd, field, coins, frame, get phase() { return phase }, get event() { return event }, get clock() { return left }, set clock(v) { left = v }, call(kind) { cold = kind !== 'freeze'; nextEvent = 0 },
     input(p, d) { const f = of(p); if (!f) return; if (d.k === 's') { const q = +d.q || 0; if (q < f.q) return; f.q = q; f.x = clamp(+d.x || 0, -1, 1); f.y = clamp(+d.y || 0, -1, 1); f.at = performance.now() } else if (d.k === 'hit') throwInk(f); else if (d.k === 'where') { f.mapT = 3; pads() } },
-    left_(p) { }, back(p) { const f = of(p); if (!f) return; f.sent = ''; if (!f.me && !f.wait && (phase === 'play' || phase === 'find')) hide(f); if (phase !== 'over') { const s = { ...state(f), at: spotOf(f) }; pad(p, 'custom', { pad: 'blend', ...s }) } },
+    left(p) { const f = of(p); if (f) leave(f) }, back(p) { const f = of(p); if (!f) return; f.sent = ''; if (!f.me && !f.wait && (phase === 'play' || phase === 'find')) hide(f); if (phase !== 'over') { const s = { ...state(f), at: spotOf(f) }; pad(p, 'custom', { pad: 'blend', ...s }) } },
     dispose() { dead = true; for (const t of junk) t.dispose(); for (const { a, b } of looks) { a.dispose(); b.dispose() } W.dispose() },
   };
 }

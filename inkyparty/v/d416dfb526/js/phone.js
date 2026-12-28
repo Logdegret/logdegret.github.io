@@ -1,13 +1,16 @@
 // The phone: joins a room, then shows whichever controller the TV asks for ({t:'ui',mode,...}).
 import { joinRoom, newId } from './net.js';
 import { inky, COLORS } from './inky.js';
+import { pick } from './pick.js';
 const $ = s => document.querySelector(s), pad = $('#pad'), q = new URLSearchParams(location.search);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
 const store = { get: k => { try { return localStorage.getItem('cast-' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('cast-' + k, v) } catch {} } };
 let id = q.get('id') || store.get('id'); if (!/^[a-z0-9]{8,40}$/.test(id || '')) { id = newId(); store.set('id', id) }
-let room, me = {}, joined = false, motion = false, stop = () => {}, cur = { mode: '' }, feed = null, tvOn = true, linkOn = true;
+let room, me = {}, joined = false, motion = false, stop = () => {}, cur = { mode: '' }, feed = null, tvOn = true, linkOn = true, host = {}, editing = false, listening = false, place = '';   // place: the room this phone is in
 // iPhones can't vibrate from a web page, so there the controller's edge flashes for the bigger moments
 const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); else if ([].concat(ms)[0] >= 40) pad.animate([{ boxShadow: 'inset 0 0 0 9px #fff' }, { boxShadow: 'inset 0 0 0 9px #fff0' }], 320) } catch {} };
+// Who is in this tab, so a refresh goes straight back in: the host would otherwise lose their place while typing a name again.
+const was = { get: () => { try { return JSON.parse(sessionStorage.getItem('cast-in')) } catch { return null } }, set: v => { try { v ? sessionStorage.setItem('cast-in', JSON.stringify(v)) : sessionStorage.removeItem('cast-in') } catch {} } };
 // every button gives a small tick; a button's own buzz comes after this and replaces it
 document.addEventListener('click', e => { if (e.target.closest?.('button')) buzz(10) }, true);
 
@@ -15,6 +18,7 @@ document.addEventListener('click', e => { if (e.target.closest?.('button')) buzz
 const tilt = { x: 0, y: 0, a: 0, seen: false }; let onSwing = null, lastSwing = 0, peak = 0, peakAt = 0, dir = 0;
 function angle() { return (screen.orientation?.angle ?? window.orientation ?? 0) }
 function listen() {
+  if (listening) return; listening = true;
   addEventListener('devicemotion', e => {
     const g = e.accelerationIncludingGravity, a = e.acceleration, r = e.rotationRate; if (!g || g.x == null) return;
     tilt.seen = true;
@@ -30,13 +34,14 @@ function listen() {
   });
 }
 // iPhones only allow this from a tap, and only on https pages
-async function askMotion() {
+async function askMotion(again) {
   try {
     if (typeof DeviceMotionEvent === 'undefined') return;
     if (DeviceMotionEvent.requestPermission) { if (await DeviceMotionEvent.requestPermission() !== 'granted') return }
-    listen(); motion = true; setTimeout(() => { if (!tilt.seen) { motion = false; if (['swing', 'tilt', 'drive', 'custom'].includes(cur.mode)) show(cur) } }, 1200);
+    listen(); const late = again && !motion; motion = true; if (late && moving()) show(cur); setTimeout(() => { if (!tilt.seen) { motion = false; if (moving()) show(cur) } }, 1200);
   } catch {}
 }
+const moving = () => ['swing', 'tilt', 'drive', 'custom'].includes(cur.mode);
 let lock; const awake = async () => { try { lock = await navigator.wakeLock?.request('screen') } catch {} };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && joined) awake() });
 
@@ -46,18 +51,21 @@ function message(h, p, button, act) { stop(); stop = () => {}; pad.replaceChildr
 let peek = null, peeking = '';
 function look(code, used) { if (peek && peeking === code) return; unlook(); if (!/^[A-Z]{4}$/.test(code)) return; peeking = code; const r = peek = joinRoom(code, newId(), { peek: true, ready: () => r.send({ t: 'look', me: id }), msg: d => { if (d.t === 'colors' && Array.isArray(d.used)) used(d.used) }, tv() {}, state() {}, no() {}, video() {} }) }
 function unlook() { peek?.close(); peek = null; peeking = '' }
-function joinScreen(note = '') {
-  const code = (q.get('r') || '').toUpperCase(), m = el('div', 'mid'), f = el('form', 'join'); f.autocomplete = 'off';
-  f.innerHTML = `<h1>Join the game</h1>
+// back: they are already in and only change their name or colour
+function joinScreen(note = '', back) {
+  if (!back) { was.set(null); editing = false }
+  const code = (back && place || q.get('r') || '').toUpperCase(), m = el('div', 'mid'), f = el('form', 'join'); f.autocomplete = 'off';
+  f.innerHTML = `<h1>${back ? 'Your name and color' : 'Join the game'}</h1>
     <div><label for="code">Code on the TV</label><input type="text" id="code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" required></div>
     <div><label for="name">Your name</label><input type="text" id="name" maxlength="12" autocomplete="off" spellcheck="false" required></div>
     <div class="pick"><span class="lab" id="cl">Your color</span><div class="inks" role="radiogroup" aria-labelledby="cl"></div></div>
     <label class="check"><input type="checkbox" id="kid"><span><b>Give me extra help</b><small>Steering assistance, easier timing and more hints. Good for younger players.</small></span></label>
-    <div class="err" role="alert"></div><button class="go">Join</button>`;
-  f.querySelector('.err').textContent = note; f.querySelector('#code').value = code; f.querySelector('#name').value = store.get('name') || ''; f.querySelector('#kid').checked = store.get('kid') === '1';
+    <div class="err" role="alert"></div><button class="go">${back ? 'Save' : 'Join'}</button>`;
+  if (back) { const x = el('button', '', 'Cancel'); x.type = 'button'; x.onclick = back; f.append(x) }
+  f.querySelector('.err').textContent = note; f.querySelector('#code').value = code; f.querySelector('#name').value = back ? me.name : store.get('name') || ''; f.querySelector('#kid').checked = store.get('kid') === '1';
   if (/^[A-Z]{4}$/.test(code)) f.querySelector('#code').parentNode.hidden = true;
   // color: the one shown as chosen. If somebody takes it first, the next free one is chosen instead.
-  const inks = f.querySelector('.inks'), err = f.querySelector('.err'); let color = store.get('color'), used = [], mine = false; if (!COLORS.some(c => c[0] === color)) color = COLORS[0][0];
+  const inks = f.querySelector('.inks'), err = f.querySelector('.err'); let color = back ? me.color : store.get('color'), used = [], mine = false; if (!COLORS.some(c => c[0] === color)) color = COLORS[0][0];
   const tiles = COLORS.map(([c, name]) => { const b = el('button', 'inkpick'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = inky(c); b.append(el('small', '', '')); b.onclick = () => { color = c; mine = true; err.textContent = ''; paint() }; inks.append(b); return [b, c, name] });
   function paint() { if (used.includes(color)) { const free = COLORS.find(c => !used.includes(c[0])); if (free) { if (mine) err.textContent = `Somebody just took ${COLORS.find(c => c[0] === color)[1]}. You can pick another color.`; color = free[0]; mine = false } } for (const [b, c, name] of tiles) { const off = used.includes(c), on = c === color && !off; b.disabled = off; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.ariaLabel = off ? `${name}, taken` : name; b.lastChild.textContent = off ? 'Taken' : name } }
   paint(); const ask = () => look(f.querySelector('#code').value.trim().toUpperCase(), u => { used = u; paint() }); f.querySelector('#code').oninput = ask; ask();
@@ -69,27 +77,37 @@ function joinScreen(note = '') {
   m.append(f); pad.replaceChildren(m);
 }
 function connect(code, name, kid, color) {
-  me = {}; message('Joining…', 'Connecting to the TV.');
+  me = {}; editing = false; place = code; was.set({ code, name, kid, color }); message('Joining…', 'Connecting to the TV.');
   const hi = () => { joined = true; room.send({ t: 'hi', name, kid, color: me.color || color }) };
   room?.close();
   room = joinRoom(code, id, {
     ready: hi, msg: got, video: t => { feed = new MediaStream([t]); refeed?.() },
     tv: on => { tvOn = on; status(); if (!on && !joined) message('No TV found', `Nothing is showing the code ${code}. Check the code on the TV.`, 'Try again', () => { room.close(); joinScreen() }) },
     state: ok => { linkOn = ok; status() },
-    no: why => { if (why === 'moved') return message('Playing in another tab', 'This phone joined again somewhere else.', 'Play here', () => connect(code, name, kid, color)); joinScreen(why === 'full' ? 'This room is full.' : 'Could not join.') },
+    no: why => { was.set(null); $('#bar').hidden = true; hosted({}); if (why === 'moved') return message('Playing in another tab', 'This phone joined again somewhere else.', 'Play here', () => connect(code, name, kid, color)); joinScreen(why === 'full' ? 'This room is full.' : 'Could not join.') },
   });
 }
 function status() { $('#link').textContent = !linkOn && !room?.direct() ? 'Reconnecting…' : !tvOn && !room?.direct() ? 'Waiting for the TV…' : '' }
 let seen = 0;
 function got(d) {
-  if (d.t === 'me') { me = d; document.documentElement.style.setProperty('--me', d.color); $('#dot').innerHTML = inky(d.color); $('#who').textContent = d.name; $('#bar').hidden = false; seen = 0 }
-  else if (d.t === 'ui') { if (d.n < seen) return; seen = d.n; show(d) }
-  else if (d.t === 'set') { const { t, ...o } = d; Object.assign(cur, o); modes[cur.mode]?.set?.(o) }
+  if (d.t === 'me') { me = d; document.documentElement.style.setProperty('--me', d.color); $('#dot').innerHTML = inky(d.color); $('#who').textContent = d.name; $('#bar').hidden = false; seen = 0; const w = was.get(); if (w) was.set({ ...w, color: d.color }) }
+  else if (d.t === 'ui') { if (d.n < seen) return; seen = d.n; $('#self').disabled = !d.edit; if (editing && d.edit) { cur = d; return } editing = false; show(d) }
+  else if (d.t === 'host') hosted(d)
+  else if (d.t === 'set') { const { t, ...o } = d; Object.assign(cur, o); if (!editing) modes[cur.mode]?.set?.(o) }
   else if (d.t === 'buzz') buzz(d.ms);
-  else if (d.t === 'kick') { buzz(150); room.close(); joined = false; cur = { mode: '' }; $('#bar').hidden = true; message('You were removed', 'The person at the TV took you out of this room. Ask them to let you back in.', 'Join again', () => joinScreen()) }
-  else if (d.t === 'bye') { room.close(); joined = false; message('The TV closed the room', 'Scan the new code to play again.') }
+  else if (d.t === 'kick') { buzz(150); room.close(); joined = false; was.set(null); hosted({}); cur = { mode: '' }; $('#bar').hidden = true; message('You were removed', 'The person at the TV took you out of this room. Ask them to let you back in.', 'Join again', () => joinScreen()) }
+  else if (d.t === 'bye') { room.close(); joined = false; was.set(null); hosted({}); message('The TV closed the room', 'Scan the new code to play again.') }
 }
 export function show(d) { cur = d; stop(); stop = () => {}; onSwing = null; pad.replaceChildren(); (modes[d.mode] || modes.wait)(d) }
+// ---------- the host ----------
+// The first person who joined chooses the games. d: {on, name, k: the screen a command belongs to, quit: text for stopping a game, fresh, say}
+const command = o => room?.send({ t: 'host', k: host.k, ...o });
+function hosted(d) { const k = host.k; host = d; $('#crown').hidden = !d.on; $('#stop').hidden = d.quit == null; if (k !== d.k || d.quit == null) $('#ask').hidden = true; if (d.fresh) { buzz([60, 60, 120]); say('You are the host now') } if (d.say) say(d.say) }
+let saying; function say(text) { const s = $('#say'); s.textContent = text; s.hidden = false; clearTimeout(saying); saying = setTimeout(() => s.hidden = true, 3500) }
+$('#stop').onclick = () => { $('#askmore').textContent = host.quit || ''; $('#ask').hidden = false };
+$('#stay').onclick = () => $('#ask').hidden = true;
+$('#quit').onclick = () => { $('#ask').hidden = true; command({ do: 'quit' }) };
+$('#self').onclick = () => { editing = true; stop(); stop = () => {}; joinScreen('', () => { editing = false; unlook(); show(cur) }) };
 let extra = null;
 const press = (b, down, up) => { b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId) } catch {} b.classList.add('down'); buzz(12); down(e) }); const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); up?.() } }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('contextmenu', e => e.preventDefault()) };
 
@@ -114,7 +132,9 @@ const modes = {
     if (cur !== d) return; const mine = extra = mod.pad(d, { root: pad, el, press, buzz, tilt, get motion() { return motion }, onSwing: f => onSwing = f, send: o => room?.send({ t: 'in', ...o }), stream: o => room?.stream({ t: 'in', ...o }), kid: () => store.get('kid') === '1', gameView }) || {};
     stop = () => { if (extra === mine) extra = null; mine.stop?.() };
   },
-  wait(d) { const m = el('div', 'mid'), i = el('div', 'hello'); i.innerHTML = inky(me.color); m.append(i, el('h1', '', d.title || 'Look at the TV'), el('p', '', d.text || '')); if (d.rows?.length) { const l = el('dl', 'mine'); for (const [k, v] of d.rows) { const r = el('div'); r.append(el('dt', '', k), el('dd', '', v)); l.append(r) } m.append(l); m.classList.add('told') } pad.append(m); if (d.leave) { const b = el('button', '', d.leave); b.onclick = () => room.send({ t: 'in', k: 'skip' }); pad.append(b) } },
+  wait(d) { const m = el('div', 'mid'), i = el('div', 'hello'); i.innerHTML = inky(me.color); m.append(i, el('h1', '', d.title || 'Look at the TV'), el('p', '', d.text || '')); if (d.rows?.length) { const l = el('dl', 'mine'); for (const [k, v] of d.rows) { const r = el('div'); r.append(el('dt', '', k), el('dd', '', v)); l.append(r) } m.append(l); m.classList.add('told') } if (d.note) m.append(el('p', 'note', d.note)); pad.append(m); if (d.picks?.length) { const l = el('div', 'picks'); d.picks.forEach(([k, label], i) => { const b = el('button', i ? '' : 'go', label); b.onclick = () => command({ do: k, k: d.k }); l.append(b) }); pad.append(l) } if (d.leave) { const b = el('button', '', d.leave); b.onclick = () => room.send({ t: 'in', k: 'skip' }); pad.append(b) } },
+  // the host in the menu
+  host(d) { const p = modes.host.p = pick(d, { root: pad, el, send: o => command({ k: d.k, ...o }) }); stop = () => { modes.host.p = null; p.stop() } },
   // {title, text, pad} the game is loading; pad: fetch the game's own controller already
   load(d) { const m = el('div', 'mid'), i = el('div', 'hello'), b = el('div', 'bar'); i.innerHTML = inky(me.color); b.append(el('i')); m.setAttribute('role', 'status'); m.append(i, el('h1', '', d.title || ''), el('p', '', d.text || ''), b, el('b', '', 'Loading')); pad.append(m); if (/^[a-z]+$/.test(d.pad || '')) import(`./pads/${d.pad}.js`).catch(() => {}) },
   // {title, text, items:[...], two, once}
@@ -178,9 +198,14 @@ const modes = {
     stop = () => clearInterval(v);
   },
 };
+modes.host.set = o => modes.host.p?.set(o);
 modes.custom.set = o => extra?.set?.(o);
 modes.tap.set = d => { const b = modes.tap.b; if (!b) return; if (d.label != null) b.textContent = d.label; if (d.off != null) b.classList.toggle('off', d.off) };
 modes.type.set = d => { if (d.title != null) modes.type.head.textContent = d.title; if (d.say) { const x = el('div', '', d.say); modes.type.feed.append(x); while (modes.type.feed.children.length > 5) modes.type.feed.firstChild.remove() } };
 modes.swing.set = d => { if (d.title != null) modes.swing.h.textContent = d.title };
-joinScreen();
-if (q.get('auto')) { document.querySelector('#name').value = q.get('auto'); document.querySelector('#kid').checked = q.has('kid'); document.querySelector('form').requestSubmit() }
+const last = was.get(), linked = (q.get('r') || '').toUpperCase();
+if (/^[A-Z]{4}$/.test(last?.code || '') && (!linked || linked === last.code)) {
+  askMotion(); awake(); if (!motion) addEventListener('click', () => motion || askMotion(true), { once: true });   // iPhones ask again after a refresh, and only on a tap
+  connect(last.code, String(last.name || ''), !!last.kid, last.color);
+} else joinScreen();
+if (!last && q.get('auto')) { document.querySelector('#name').value = q.get('auto'); document.querySelector('#kid').checked = q.has('kid'); document.querySelector('form').requestSubmit() }

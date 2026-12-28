@@ -1,7 +1,7 @@
 // The main menu: the game wheel, the crew and the join code. Games are chosen here on the computer; phones are only controllers.
 import { inky } from './inky.js';
 import qr from 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
-const FILTERS = [['All', () => true], ['Team up', o => o.kind.includes('team')], ['Free for all', o => !o.kind.includes('team')], ['Sports', o => o.kind.includes('sport')], ['On your own', o => o.min === 1]];
+const FILTERS = [['All', () => true], ['Team up', o => o.kind.includes('team')], ['Free for all', o => !o.kind.includes('team') || o.kind.includes('party')], ['Sports', o => o.kind.includes('sport')], ['On your own', o => o.min === 1]];
 const PEOPLE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.6" r="3" /><path d="M2.4 14.4c0-3.6 2.4-5.6 5.6-5.6s5.6 2 5.6 5.6" /></svg>';
 const PUFFS = [[40, 74, 27], [168, 76, 25], [70, 52, 33], [139, 54, 30], [104, 42, 38], [104, 78, 28]];
 // one soft silhouette, lit from the upper left, with a blurred highlight on every puff

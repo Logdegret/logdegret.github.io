@@ -191,7 +191,7 @@ export async function start(ctx) {
 
   // ---------- rounds ----------
   let noteEnd = 0; const say = (t, ms) => { note.textContent = t; noteEnd = performance.now() + ms }, sorted = () => [...men].filter(m => !m.bot).sort((a, b) => b.pts - a.pts || a.falls - b.falls);
-  function padFor(m) { if (m.bot) return; m.told = { pts: m.pts, dmg: Math.round(m.dmg), say: '', out: !!m.dead, go: st === 'fight', title: '' }; pad(m.p, 'custom', { pad: 'brawl', ...m.told }) }
+  function padFor(m) { if (m.bot) return; m.seq = -1; m.sx = m.sy = 0; m.told = { pts: m.pts, dmg: Math.round(m.dmg), say: '', out: !!m.dead, go: st === 'fight', title: '' }; pad(m.p, 'custom', { pad: 'brawl', ...m.told }) }
   function next() {
     for (const i of items) if (i.o) scene.remove(i.o); items = []; stage = arenas[round]; arenas.forEach(a => a.g.visible = a === stage); const l = spots(), mix = men.map((_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); men.forEach((m, i) => { fresh(m, l[mix[i]], 0); m.on = stage.list[0] }); st = 'intro'; until = clock + (test ? 1.2 : round ? 3.4 : 5); lastTick = 0; double = false; camX = 0;
     box.replaceChildren(el('h2', '', `Round ${round + 1}: ${stage.name}`), el('p', '', round ? 'Watch out: the platforms move' : 'Knock the others off to score'), el('p', '', round ? 'The last 20 seconds count double' : 'The more damage you have, the further you fly')); clockS.textContent = `Round ${round + 1} of ${ROUNDS}`; for (const m of men) padFor(m);

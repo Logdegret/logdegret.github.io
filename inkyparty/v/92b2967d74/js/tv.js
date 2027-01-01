@@ -7,11 +7,12 @@ import { inky, COLORS } from './inky.js';
 import { ranks, table, winners, nth } from './results.js';
 import { phoneViews } from './view.js';
 import { hosting } from './host.js';
+import { isLang } from './langs.js';
 const $ = s => document.querySelector(s), ui = $('#ui'), stage = $('#stage'), corner = $('#corner'), q = new URLSearchParams(location.search);
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (cls === 'dot') e.innerHTML = inky('inherit'); if (text != null) e.textContent = text; return e };   // a dot is a small Inky in the colour --c
 // own: the game has its own controller in js/pads
 const GAMES = [
-  { id: 'draw', kind: ['party'], hue: '#7ed957', title: 'Guess the Drawing', blurb: 'One draws, everyone else guesses.', how: 'On your turn, pick a word and draw it on your phone. Everyone else types guesses, and fast ones score more.', min: 2 },
+  { id: 'draw', kind: ['party'], hue: '#7ed957', title: 'Guess the Drawing', blurb: 'One draws, everyone else guesses.', how: 'On your turn, pick a word and draw it on your phone. Everyone else types guesses in their own language, and fast ones score more.', min: 2 },
   { id: 'race', kind: ['sport'], hue: '#ff5a3c', title: 'Racing', blurb: 'Three laps, each with your own view.', how: 'Tilt or slide to steer. Hold Gas to go and Brake for the tight corners.', min: 1 },
   { id: 'tennis', kind: ['sport'], hue: '#d7ee4a', title: 'Tennis', blurb: 'Swing your phone like a racket.', how: 'Your player runs by themselves. Swing your phone when the ball reaches you.', min: 1 },
   { id: 'pingpong', own: true, kind: ['sport'], hue: '#ff6f91', title: 'Ping Pong', blurb: 'Fast rallies on a tiny table.', how: 'Swing your phone like a bat when the ball reaches you. Swing left or right to aim.', min: 1 },
@@ -26,6 +27,9 @@ const GAMES = [
   { id: 'boats', own: true, kind: ['party'], hue: '#4fe0d0', title: 'Boat Battle', blurb: 'Speedboats, big waves and hard bumps.', how: 'Tilt or slide to steer. Ram the other boats off course and stay afloat.', min: 1 },
   { id: 'tower', own: true, kind: ['party'], hue: '#ff9a5a', title: 'Inky Tower', blurb: 'Stack the tallest tower.', how: 'A block swings above your tower. Tap to drop it. Whatever hangs over the edge falls off, so aim for the middle.', min: 1 },
   { id: 'rope', own: true, kind: ['party'], hue: '#5fe0a0', title: 'Jump Rope', blurb: 'Jump the giant tentacle together.', how: 'Tap to jump when the tentacle comes round. It gets faster, and sometimes it tries to trick you.', min: 1 },
+  { id: 'train', own: true, kind: ['party'], hue: '#8f7bff', title: 'Night Train', blurb: 'Sneak along the roof of a train.', how: 'Hold to walk along the roof. Let go to duck before a tunnel or a sign. First to the engine wins the trip.', min: 1 },
+  { id: 'stampede', own: true, kind: ['party'], hue: '#38c6f4', title: 'Inky Stampede', blurb: 'Outrun a giant wave through town.', how: 'You run by yourself. Tap to jump gaps and carts. If the wave gets you, come back as a gull and drop things on the others.', min: 1 },
+  { id: 'farm', own: true, kind: ['party'], hue: '#8bd450', title: 'Inky Farm', blurb: 'Grow the biggest harvest in a year.', how: 'Walk with your thumb. One button plants, waters and picks. Carry your crops to the cart and sell them for coins.', min: 1 },
   { id: 'heist', own: true, kind: ['team', 'party'], hue: '#ffc83d', title: 'Treasure Heist', blurb: 'Rob the museum together, quietly.', how: 'Stay out of the torchlight and carry treasure to the exit. Your phone has a secret the others need, so talk!', min: 1 },
   { id: 'splash', own: true, kind: ['party'], hue: '#ff5fa8', title: 'Ink Splash', blurb: 'Cover the page in your own colour.', how: 'Run to leave ink and paint over the others. Dash into people to splash them, and grab what falls from the sky.', min: 1 },
   { id: 'blend', own: true, kind: ['party'], hue: '#a88bff', title: 'Blend In', blurb: 'Hide in the crowd and catch the others.', how: 'You all look like the computers. Walk with your thumb, take coins, and splat anyone who acts like a person.', min: 1 },
@@ -59,7 +63,7 @@ function hello(id, d) {
   }
   else if (view === 'lobby' || view === 'results') paint(p, d.color);
   if (fresh || !p.on) p.since = Date.now(); if (view === 'lobby') p.last = null;
-  Object.assign(p, { name: String(d.name || 'Player').slice(0, 12), kid: !!d.kid, on: true, seen: Date.now(), hi: Date.now() });
+  Object.assign(p, { name: String(d.name || 'Player').slice(0, 12), kid: !!d.kid, lang: isLang(d.lang) ? d.lang : 'en', on: true, seen: Date.now(), hi: Date.now() });
   room.send(id, { t: 'me', color: p.color, name: p.name }); host.tell(p); host.joined(p);
   if (fresh) { snd.join(); if (!leftFull) { wantFull = true; fill() } }
   if (view === 'lobby') lobby(); else {

@@ -154,7 +154,7 @@ export async function start(ctx) {
   }
 
   // ---------- phones ----------
-  const state = f => ({ go: phase === 'play', n: f.n, gold: !!f.gold && phase === 'play', say: phase === 'intro' ? 'Inky Tower' : phase === 'count' || phase === 'over' ? 'Look at the TV' : phase === 'ready' ? 'Get ready' : f.gull > 0 ? 'A gull is bothering you!' : f.gold ? 'Giant block!' : f.streak ? `${f.streak} perfect in a row` : 'Drop it in the middle' });
+  const state = f => ({ go: phase === 'play', count: f.n, gold: !!f.gold && phase === 'play', say: phase === 'intro' ? 'Inky Tower' : phase === 'count' || phase === 'over' ? 'Look at the TV' : phase === 'ready' ? 'Get ready' : f.gull > 0 ? 'A gull is bothering you!' : f.gold ? 'Giant block!' : f.streak ? `${f.streak} perfect in a row` : 'Drop it in the middle' });
   function pads(all) { for (const f of field) { if (!f.p?.on) continue; const s = state(f), k = JSON.stringify(s); if (all) { f.sent = k; pad(f.p, 'custom', { pad: 'tower', ...s }) } else if (k !== f.sent) { f.sent = k; padSet(f.p, s) } } }
 
   for (const f of field) { f.y = BASE; f.h = H; f.w = WIDE } clock.textContent = LEN; say('Tap to drop your block', 'The tallest tower wins', 99); pads(true);

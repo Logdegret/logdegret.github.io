@@ -7,11 +7,12 @@ import { inky, COLORS } from './inky.js';
 import { ranks, table, winners, nth } from './results.js';
 import { phoneViews } from './view.js';
 import { hosting } from './host.js';
+import { isLang } from './langs.js';
 const $ = s => document.querySelector(s), ui = $('#ui'), stage = $('#stage'), corner = $('#corner'), q = new URLSearchParams(location.search);
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (cls === 'dot') e.innerHTML = inky('inherit'); if (text != null) e.textContent = text; return e };   // a dot is a small Inky in the colour --c
 // own: the game has its own controller in js/pads
 const GAMES = [
-  { id: 'draw', kind: ['party'], hue: '#7ed957', title: 'Guess the Drawing', blurb: 'One draws, everyone else guesses.', how: 'On your turn, pick a word and draw it on your phone. Everyone else types guesses, and fast ones score more.', min: 2 },
+  { id: 'draw', kind: ['party'], hue: '#7ed957', title: 'Guess the Drawing', blurb: 'One draws, everyone else guesses.', how: 'On your turn, pick a word and draw it on your phone. Everyone else types guesses in their own language, and fast ones score more.', min: 2 },
   { id: 'race', kind: ['sport'], hue: '#ff5a3c', title: 'Racing', blurb: 'Three laps, each with your own view.', how: 'Tilt or slide to steer. Hold Gas to go and Brake for the tight corners.', min: 1 },
   { id: 'tennis', kind: ['sport'], hue: '#d7ee4a', title: 'Tennis', blurb: 'Swing your phone like a racket.', how: 'Your player runs by themselves. Swing your phone when the ball reaches you.', min: 1 },
   { id: 'pingpong', own: true, kind: ['sport'], hue: '#ff6f91', title: 'Ping Pong', blurb: 'Fast rallies on a tiny table.', how: 'Swing your phone like a bat when the ball reaches you. Swing left or right to aim.', min: 1 },
@@ -33,6 +34,11 @@ const GAMES = [
   { id: 'splash', own: true, kind: ['party'], hue: '#ff5fa8', title: 'Ink Splash', blurb: 'Cover the page in your own colour.', how: 'Run to leave ink and paint over the others. Dash into people to splash them, and grab what falls from the sky.', min: 1 },
   { id: 'blend', own: true, kind: ['party'], hue: '#a88bff', title: 'Blend In', blurb: 'Hide in the crowd and catch the others.', how: 'You all look like the computers. Walk with your thumb, take coins, and splat anyone who acts like a person.', min: 1 },
   { id: 'cooking', own: true, kind: ['team', 'party'], hue: '#ff9838', title: 'Cooking Rush', blurb: 'Beat the orders in a busy kitchen.', how: 'Walk with your thumb. Next to something, your phone shows what to do: tap it, or swipe to chop, circle to stir and flick to flip.', min: 1 },
+  { id: 'soccer', own: true, kind: ['sport', 'team'], hue: '#43c463', title: 'Inky Football', blurb: 'Two teams, one giant ball.', how: 'Run with your thumb. Tap Kick to pass or shoot, and hold it for a big shot. Dash to steal the ball.', min: 1 },
+  { id: 'ghost', own: true, kind: ['party'], hue: '#7c6cff', title: 'Ghost House', blurb: 'One ghost that only one phone can see.', how: 'Hunters walk with their thumb and shine a torch. The ghost is invisible on the TV and sneaks up using the map on their phone.', min: 1 },
+  { id: 'claw', own: true, kind: ['party'], hue: '#ff6bb0', title: 'Claw Machine', blurb: 'Grab prizes from a giant machine.', how: 'Move your claw with your thumb and tap to drop it. Carry the prize to your chute before it slips or somebody bumps you.', min: 1 },
+  { id: 'raft', own: true, kind: ['team'], hue: '#2fb8e8', title: 'River Raft', blurb: 'One raft, everybody paddles.', how: 'You all share one raft. Swipe to paddle on your side, together to go fast and one side to turn. Dodge rocks and grab treasure.', min: 1 },
+  { id: 'guess', own: true, kind: ['party'], hue: '#ffcf3f', title: 'Good Guess', blurb: 'How many? How heavy? How long?', how: 'Watch the TV closely, then set your guess on your phone. The closest guess scores most.', min: 1 },
   { id: 'rhythm', own: true, kind: ['team'], hue: '#ff7ad1', title: 'Rhythm', blurb: 'Tap and shake in time with the band.', how: 'Watch your lane on the TV. Tap, hold and shake your phone right on the beat.', min: 1 },
 ];
 const POINTS = [10, 7, 5, 4, 3, 2, 1, 1];
@@ -62,7 +68,7 @@ function hello(id, d) {
   }
   else if (view === 'lobby' || view === 'results') paint(p, d.color);
   if (fresh || !p.on) p.since = Date.now(); if (view === 'lobby') p.last = null;
-  Object.assign(p, { name: String(d.name || 'Player').slice(0, 12), kid: !!d.kid, on: true, seen: Date.now(), hi: Date.now() });
+  Object.assign(p, { name: String(d.name || 'Player').slice(0, 12), kid: !!d.kid, lang: isLang(d.lang) ? d.lang : 'en', on: true, seen: Date.now(), hi: Date.now() });
   room.send(id, { t: 'me', color: p.color, name: p.name }); host.tell(p); host.joined(p);
   if (fresh) { snd.join(); if (!leftFull) { wantFull = true; fill() } }
   if (view === 'lobby') lobby(); else {
